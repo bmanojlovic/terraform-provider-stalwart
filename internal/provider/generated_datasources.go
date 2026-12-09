@@ -7,6 +7,174 @@ import (
 
 var generatedDataSources = []dataSourceDescriptor{
 	{
+		Name:     "account_resource",
+		JMAPType: "x:Account",
+		Variant:  "Resource",
+		HasName:  true,
+		Schema: schema.Schema{
+			MarkdownDescription: "Defines a user or group account for authentication and email access. Reads the Resource account variant.",
+			Attributes: map[string]schema.Attribute{
+				"id": schema.StringAttribute{
+					MarkdownDescription: "Identifier of the object. Set either `id` or `name`.",
+					Optional:            true,
+					Computed:            true,
+				},
+				"aliases": schema.ListNestedAttribute{
+					MarkdownDescription: "List of email aliases for the resource",
+					Computed:            true,
+					NestedObject: schema.NestedAttributeObject{
+						Attributes: map[string]schema.Attribute{
+							"description": schema.StringAttribute{
+								MarkdownDescription: "Description of the email alias",
+								Computed:            true,
+							},
+							"domain_id": schema.StringAttribute{
+								MarkdownDescription: "Identifier for the domain of the email alias (the part after the @ symbol).",
+								Computed:            true,
+							},
+							"enable": schema.BoolAttribute{
+								MarkdownDescription: "Whether this email alias is enabled",
+								Computed:            true,
+							},
+							"name": schema.StringAttribute{
+								MarkdownDescription: "The local part of the email alias (the part before the @ symbol)",
+								Computed:            true,
+							},
+						},
+					},
+				},
+				"booking": schema.SingleNestedAttribute{
+					MarkdownDescription: "How booking requests sent to the resource are answered",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"type": schema.StringAttribute{
+							MarkdownDescription: "Variant discriminator.",
+							Computed:            true,
+						},
+						"allow_conflicts": schema.BoolAttribute{
+							MarkdownDescription: "Accept requests that overlap an existing booking",
+							Computed:            true,
+						},
+						"allow_external": schema.BoolAttribute{
+							MarkdownDescription: "Accept requests from organizers outside this server",
+							Computed:            true,
+						},
+						"allow_recurring": schema.BoolAttribute{
+							MarkdownDescription: "Accept recurring requests",
+							Computed:            true,
+						},
+						"booking_window": schema.Int64Attribute{
+							MarkdownDescription: "How far into the future the resource can be booked",
+							Computed:            true,
+						},
+						"max_duration": schema.Int64Attribute{
+							MarkdownDescription: "Longest booking accepted",
+							Computed:            true,
+						},
+					},
+				},
+				"capacity": schema.Int64Attribute{
+					MarkdownDescription: "Number of people the room holds",
+					Computed:            true,
+				},
+				"created_at": schema.StringAttribute{
+					MarkdownDescription: "Creation date of the account",
+					Computed:            true,
+				},
+				"delegate_ids": schema.SetAttribute{
+					MarkdownDescription: "Accounts that manage the resource calendar, seeing its bookings and answering booking requests",
+					Computed:            true,
+					ElementType:         types.StringType,
+				},
+				"description": schema.StringAttribute{
+					MarkdownDescription: "Display name of the resource",
+					Computed:            true,
+				},
+				"domain_id": schema.StringAttribute{
+					MarkdownDescription: "Identifier for the domain this resource belongs to. This is used to determine the email address of the resource, which is formed as name@domain.",
+					Computed:            true,
+				},
+				"email_address": schema.StringAttribute{
+					MarkdownDescription: "Email address of the resource, formed as name@domain.",
+					Computed:            true,
+				},
+				"external_id": schema.StringAttribute{
+					MarkdownDescription: "Identifier assigned by an external provisioning client such as a SCIM identity provider Requires an Enterprise license.",
+					Computed:            true,
+				},
+				"kind": schema.StringAttribute{
+					MarkdownDescription: "Whether the resource is a room or a piece of equipment",
+					Computed:            true,
+				},
+				"locale": schema.StringAttribute{
+					MarkdownDescription: "Preferred locale for the resource",
+					Computed:            true,
+				},
+				"location": schema.StringAttribute{
+					MarkdownDescription: "Where the resource is, such as the building and floor",
+					Computed:            true,
+				},
+				"member_tenant_id": schema.StringAttribute{
+					MarkdownDescription: "Identifier for the tenant this resource belongs to Requires an Enterprise license.",
+					Computed:            true,
+				},
+				"name": schema.StringAttribute{
+					MarkdownDescription: "Name of the resource, typically an email address local part.",
+					Optional:            true,
+					Computed:            true,
+				},
+				"permissions": schema.SingleNestedAttribute{
+					MarkdownDescription: "Permissions assigned to this resource",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"type": schema.StringAttribute{
+							MarkdownDescription: "Variant discriminator.",
+							Computed:            true,
+						},
+						"disabled_permissions": schema.SetAttribute{
+							MarkdownDescription: "List of permissions that are explicitly disabled, even if they would be inherited through other roles or groups. This takes precedence over enabled permissions.",
+							Computed:            true,
+							ElementType:         types.StringType,
+						},
+						"enabled_permissions": schema.SetAttribute{
+							MarkdownDescription: "List of permissions that are explicitly enabled.",
+							Computed:            true,
+							ElementType:         types.StringType,
+						},
+					},
+				},
+				"quotas": schema.MapAttribute{
+					MarkdownDescription: "Quotas for different object types within this resource",
+					Computed:            true,
+					ElementType:         types.Int64Type,
+				},
+				"roles": schema.SingleNestedAttribute{
+					MarkdownDescription: "Roles assigned to this resource",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"type": schema.StringAttribute{
+							MarkdownDescription: "Variant discriminator.",
+							Computed:            true,
+						},
+						"role_ids": schema.SetAttribute{
+							MarkdownDescription: "List of roles assigned to this principal.",
+							Computed:            true,
+							ElementType:         types.StringType,
+						},
+					},
+				},
+				"time_zone": schema.StringAttribute{
+					MarkdownDescription: "Preferred time zone for the resource",
+					Computed:            true,
+				},
+				"used_disk_quota": schema.Int64Attribute{
+					MarkdownDescription: "Amount of disk space currently used by this account (bytes)",
+					Computed:            true,
+				},
+			},
+		},
+	},
+	{
 		Name:      "account_settings",
 		JMAPType:  "x:AccountSettings",
 		Singleton: true,
@@ -178,7 +346,7 @@ var generatedDataSources = []dataSourceDescriptor{
 					Computed:            true,
 				},
 				"default_display_name": schema.StringAttribute{
-					MarkdownDescription: "Specifies the default display name for a contact when it is created",
+					MarkdownDescription: "Specifies the display name of the default address book created for a new account; {account} is replaced with the account name",
 					Computed:            true,
 				},
 				"default_href_name": schema.StringAttribute{
@@ -1097,10 +1265,6 @@ var generatedDataSources = []dataSourceDescriptor{
 					MarkdownDescription: "Identifier of the archived blob",
 					Computed:            true,
 				},
-				"contents": schema.StringAttribute{
-					MarkdownDescription: "Content of the archived sieve script",
-					Computed:            true,
-				},
 				"created_at": schema.StringAttribute{
 					MarkdownDescription: "Creation date of the archived file",
 					Computed:            true,
@@ -1502,6 +1666,10 @@ var generatedDataSources = []dataSourceDescriptor{
 					MarkdownDescription: "The default maximum number of app passwords a user can create",
 					Computed:            true,
 				},
+				"max_passkeys": schema.Int64Attribute{
+					MarkdownDescription: "The default maximum number of passkeys a user can register",
+					Computed:            true,
+				},
 				"max_password_length": schema.Int64Attribute{
 					MarkdownDescription: "Maximum length for user passwords in the internal directory.",
 					Computed:            true,
@@ -1688,9 +1856,32 @@ var generatedDataSources = []dataSourceDescriptor{
 					MarkdownDescription: "The S3 bucket where blobs (e-mail messages, Sieve scripts, etc.) will be stored",
 					Computed:            true,
 				},
-				"cluster_file": schema.StringAttribute{
-					MarkdownDescription: "Path to the cluster file for the FoundationDB cluster",
+				"cluster": schema.SingleNestedAttribute{
+					MarkdownDescription: "How the FoundationDB cluster is located: from a cluster file or from coordinators entered manually",
 					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"type": schema.StringAttribute{
+							MarkdownDescription: "Variant discriminator.",
+							Computed:            true,
+						},
+						"coordinators": schema.SetAttribute{
+							MarkdownDescription: "Coordinators as ip:port or hostname:port, with a ':tls' suffix for coordinators that require TLS",
+							Computed:            true,
+							ElementType:         types.StringType,
+						},
+						"description": schema.StringAttribute{
+							MarkdownDescription: "Cluster description, the part of the connection string before ':' (letters, digits and underscores)",
+							Computed:            true,
+						},
+						"id": schema.StringAttribute{
+							MarkdownDescription: "Cluster ID, the part of the connection string between ':' and '@' (letters and digits)",
+							Computed:            true,
+						},
+						"path": schema.StringAttribute{
+							MarkdownDescription: "Path to the cluster file. When empty, the platform default (/etc/foundationdb/fdb.cluster on Linux, /usr/local/etc/foundationdb/fdb.cluster on macOS and FreeBSD, C:\\ProgramData\\foundationdb\\fdb.cluster on Windows)",
+							Computed:            true,
+						},
+					},
 				},
 				"connect_timeout": schema.Int64Attribute{
 					MarkdownDescription: "Maximum time to wait for a connection to the database server to be established",
@@ -1712,8 +1903,16 @@ var generatedDataSources = []dataSourceDescriptor{
 					MarkdownDescription: "Maximum depth of nested directories",
 					Computed:            true,
 				},
+				"down_duration": schema.Int64Attribute{
+					MarkdownDescription: "Time a side is skipped after reaching the failure threshold before it is tried again",
+					Computed:            true,
+				},
 				"environment": schema.StringAttribute{
 					MarkdownDescription: "Azure cloud environment, used to derive the default blob service URL and the Microsoft Entra ID authority",
+					Computed:            true,
+				},
+				"failure_threshold": schema.Int64Attribute{
+					MarkdownDescription: "Number of consecutive failures after which a side is considered down and skipped",
 					Computed:            true,
 				},
 				"host": schema.StringAttribute{
@@ -1764,8 +1963,640 @@ var generatedDataSources = []dataSourceDescriptor{
 					MarkdownDescription: "Port of the database server",
 					Computed:            true,
 				},
+				"primary": schema.SingleNestedAttribute{
+					MarkdownDescription: "Store that receives every blob and serves reads while it is healthy",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"type": schema.StringAttribute{
+							MarkdownDescription: "Variant discriminator.",
+							Computed:            true,
+						},
+						"access_key_id": schema.SingleNestedAttribute{
+							MarkdownDescription: "Access key ID that identifies the S3 account",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"value": schema.StringAttribute{
+									MarkdownDescription: "Value",
+									Computed:            true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+						"allow_invalid_certs": schema.BoolAttribute{
+							MarkdownDescription: "Allow invalid TLS certificates when connecting to the S3 service",
+							Computed:            true,
+						},
+						"auth": schema.SingleNestedAttribute{
+							MarkdownDescription: "Authentication method used to access the Storage Account",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"account_key": schema.SingleNestedAttribute{
+									MarkdownDescription: "The shared key of the Azure Storage Account",
+									Computed:            true,
+									Attributes: map[string]schema.Attribute{
+										"type": schema.StringAttribute{
+											MarkdownDescription: "Variant discriminator.",
+											Computed:            true,
+										},
+										"file_path": schema.StringAttribute{
+											MarkdownDescription: "File path to read the secret from",
+											Computed:            true,
+										},
+										"secret": schema.StringAttribute{
+											MarkdownDescription: "Password or secret value",
+											Computed:            true,
+											Sensitive:           true,
+										},
+										"variable_name": schema.StringAttribute{
+											MarkdownDescription: "Environment variable name to read the secret from",
+											Computed:            true,
+										},
+									},
+								},
+								"client_id": schema.StringAttribute{
+									MarkdownDescription: "Application (client) ID of the service principal",
+									Computed:            true,
+								},
+								"client_secret": schema.SingleNestedAttribute{
+									MarkdownDescription: "Application client secret",
+									Computed:            true,
+									Attributes: map[string]schema.Attribute{
+										"type": schema.StringAttribute{
+											MarkdownDescription: "Variant discriminator.",
+											Computed:            true,
+										},
+										"file_path": schema.StringAttribute{
+											MarkdownDescription: "File path to read the secret from",
+											Computed:            true,
+										},
+										"secret": schema.StringAttribute{
+											MarkdownDescription: "Password or secret value",
+											Computed:            true,
+											Sensitive:           true,
+										},
+										"variable_name": schema.StringAttribute{
+											MarkdownDescription: "Environment variable name to read the secret from",
+											Computed:            true,
+										},
+									},
+								},
+								"sas_token": schema.SingleNestedAttribute{
+									MarkdownDescription: "SAS token granting read, write and delete permissions on the container. The leading '?' is optional",
+									Computed:            true,
+									Attributes: map[string]schema.Attribute{
+										"type": schema.StringAttribute{
+											MarkdownDescription: "Variant discriminator.",
+											Computed:            true,
+										},
+										"file_path": schema.StringAttribute{
+											MarkdownDescription: "File path to read the secret from",
+											Computed:            true,
+										},
+										"secret": schema.StringAttribute{
+											MarkdownDescription: "Password or secret value",
+											Computed:            true,
+											Sensitive:           true,
+										},
+										"variable_name": schema.StringAttribute{
+											MarkdownDescription: "Environment variable name to read the secret from",
+											Computed:            true,
+										},
+									},
+								},
+								"tenant_id": schema.StringAttribute{
+									MarkdownDescription: "Microsoft Entra ID tenant ID",
+									Computed:            true,
+								},
+								"token_file": schema.StringAttribute{
+									MarkdownDescription: "Path to the federated token file. When empty, the AZURE_FEDERATED_TOKEN_FILE environment variable is used",
+									Computed:            true,
+								},
+							},
+						},
+						"auth_secret": schema.SingleNestedAttribute{
+							MarkdownDescription: "Password to connect to the store",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"secret": schema.StringAttribute{
+									MarkdownDescription: "Password or secret value",
+									Computed:            true,
+									Sensitive:           true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+						"auth_username": schema.StringAttribute{
+							MarkdownDescription: "Username to connect to the store",
+							Computed:            true,
+						},
+						"bucket": schema.StringAttribute{
+							MarkdownDescription: "The S3 bucket where blobs (e-mail messages, Sieve scripts, etc.) will be stored",
+							Computed:            true,
+						},
+						"cluster": schema.SingleNestedAttribute{
+							MarkdownDescription: "How the FoundationDB cluster is located: from a cluster file or from coordinators entered manually",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"coordinators": schema.SetAttribute{
+									MarkdownDescription: "Coordinators as ip:port or hostname:port, with a ':tls' suffix for coordinators that require TLS",
+									Computed:            true,
+									ElementType:         types.StringType,
+								},
+								"description": schema.StringAttribute{
+									MarkdownDescription: "Cluster description, the part of the connection string before ':' (letters, digits and underscores)",
+									Computed:            true,
+								},
+								"id": schema.StringAttribute{
+									MarkdownDescription: "Cluster ID, the part of the connection string between ':' and '@' (letters and digits)",
+									Computed:            true,
+								},
+								"path": schema.StringAttribute{
+									MarkdownDescription: "Path to the cluster file. When empty, the platform default (/etc/foundationdb/fdb.cluster on Linux, /usr/local/etc/foundationdb/fdb.cluster on macOS and FreeBSD, C:\\ProgramData\\foundationdb\\fdb.cluster on Windows)",
+									Computed:            true,
+								},
+							},
+						},
+						"connect_timeout": schema.Int64Attribute{
+							MarkdownDescription: "Maximum time to wait for a connection to the database server to be established",
+							Computed:            true,
+						},
+						"container": schema.StringAttribute{
+							MarkdownDescription: "The name of the container in the Storage Account",
+							Computed:            true,
+						},
+						"database": schema.StringAttribute{
+							MarkdownDescription: "Name of the database",
+							Computed:            true,
+						},
+						"datacenter_id": schema.StringAttribute{
+							MarkdownDescription: "Data center ID (optional)",
+							Computed:            true,
+						},
+						"depth": schema.Int64Attribute{
+							MarkdownDescription: "Maximum depth of nested directories",
+							Computed:            true,
+						},
+						"environment": schema.StringAttribute{
+							MarkdownDescription: "Azure cloud environment, used to derive the default blob service URL and the Microsoft Entra ID authority",
+							Computed:            true,
+						},
+						"host": schema.StringAttribute{
+							MarkdownDescription: "Hostname of the database server",
+							Computed:            true,
+						},
+						"idle_timeout": schema.Int64Attribute{
+							MarkdownDescription: "Time an idle connection may stay open before the server closes it (sets the MySQL wait_timeout session variable)",
+							Computed:            true,
+						},
+						"key_prefix": schema.StringAttribute{
+							MarkdownDescription: "A prefix that will be added to the keys of all objects stored in the blob store",
+							Computed:            true,
+						},
+						"machine_id": schema.StringAttribute{
+							MarkdownDescription: "Machine ID in the FoundationDB cluster (optional)",
+							Computed:            true,
+						},
+						"max_allowed_packet": schema.Int64Attribute{
+							MarkdownDescription: "Maximum size of a packet in bytes",
+							Computed:            true,
+						},
+						"max_retries": schema.Int64Attribute{
+							MarkdownDescription: "The maximum number of times to retry failed requests. Set to 0 to disable retries",
+							Computed:            true,
+						},
+						"options": schema.StringAttribute{
+							MarkdownDescription: "Additional connection options",
+							Computed:            true,
+						},
+						"path": schema.StringAttribute{
+							MarkdownDescription: "Where to store the data in the server's filesystem",
+							Computed:            true,
+						},
+						"pool_max_connections": schema.Int64Attribute{
+							MarkdownDescription: "Maximum number of connections to the store. When unset, 4 per CPU core, between 16 and 32.",
+							Computed:            true,
+						},
+						"pool_min_connections": schema.Int64Attribute{
+							MarkdownDescription: "Minimum number of connections to the store",
+							Computed:            true,
+						},
+						"pool_recycling_method": schema.StringAttribute{
+							MarkdownDescription: "Method to use when recycling connections in the pool",
+							Computed:            true,
+						},
+						"port": schema.Int64Attribute{
+							MarkdownDescription: "Port of the database server",
+							Computed:            true,
+						},
+						"profile": schema.StringAttribute{
+							MarkdownDescription: "Used when retrieving credentials from a shared credentials file. If specified, the server will use the access key ID, secret access key, and session token (if available) associated with the given profile",
+							Computed:            true,
+						},
+						"protocol": schema.StringAttribute{
+							MarkdownDescription: "FoundationDB protocol version to speak. Negotiate accepts every supported version; a fixed version refuses clusters running any other",
+							Computed:            true,
+						},
+						"read_replicas": schema.ListNestedAttribute{
+							MarkdownDescription: "List of read replicas for the store Requires an Enterprise license.",
+							Computed:            true,
+							NestedObject: schema.NestedAttributeObject{
+								Attributes: map[string]schema.Attribute{
+									"auth_secret": schema.SingleNestedAttribute{
+										MarkdownDescription: "Password to connect to the store",
+										Computed:            true,
+										Attributes: map[string]schema.Attribute{
+											"type": schema.StringAttribute{
+												MarkdownDescription: "Variant discriminator.",
+												Computed:            true,
+											},
+											"file_path": schema.StringAttribute{
+												MarkdownDescription: "File path to read the secret from",
+												Computed:            true,
+											},
+											"secret": schema.StringAttribute{
+												MarkdownDescription: "Password or secret value",
+												Computed:            true,
+												Sensitive:           true,
+											},
+											"variable_name": schema.StringAttribute{
+												MarkdownDescription: "Environment variable name to read the secret from",
+												Computed:            true,
+											},
+										},
+									},
+									"auth_username": schema.StringAttribute{
+										MarkdownDescription: "Username to connect to the store",
+										Computed:            true,
+									},
+									"database": schema.StringAttribute{
+										MarkdownDescription: "Name of the database",
+										Computed:            true,
+									},
+									"host": schema.StringAttribute{
+										MarkdownDescription: "Hostname of the database server",
+										Computed:            true,
+									},
+									"options": schema.StringAttribute{
+										MarkdownDescription: "Additional connection options",
+										Computed:            true,
+									},
+									"port": schema.Int64Attribute{
+										MarkdownDescription: "Port of the database server",
+										Computed:            true,
+									},
+								},
+							},
+						},
+						"region": schema.SingleNestedAttribute{
+							MarkdownDescription: "The S3 region where the bucket resides",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"region": schema.StringAttribute{
+									MarkdownDescription: "Region name",
+									Computed:            true,
+								},
+								"url": schema.StringAttribute{
+									MarkdownDescription: "Endpoint URL",
+									Computed:            true,
+								},
+							},
+						},
+						"response_timeout": schema.Int64Attribute{
+							MarkdownDescription: "Maximum time to wait for the database server to start answering a request before the connection is closed and the request fails. When unset, requests wait indefinitely.",
+							Computed:            true,
+						},
+						"secret_key": schema.SingleNestedAttribute{
+							MarkdownDescription: "The secret access key for the S3 account",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"secret": schema.StringAttribute{
+									MarkdownDescription: "Password or secret value",
+									Computed:            true,
+									Sensitive:           true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+						"session_token": schema.SingleNestedAttribute{
+							MarkdownDescription: "Session token for temporary credentials, sent as the x-amz-security-token header",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"secret": schema.StringAttribute{
+									MarkdownDescription: "Password or secret value",
+									Computed:            true,
+									Sensitive:           true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+						"storage_account": schema.StringAttribute{
+							MarkdownDescription: "The Azure Storage Account where blobs (e-mail messages, Sieve scripts, etc.) will be stored",
+							Computed:            true,
+						},
+						"timeout": schema.Int64Attribute{
+							MarkdownDescription: "Request timeout for S3 operations",
+							Computed:            true,
+						},
+						"tls": schema.SingleNestedAttribute{
+							MarkdownDescription: "TLS certificates and policy used for coordinators and servers with a ':tls' address",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"ca_certificate": schema.SingleNestedAttribute{
+									MarkdownDescription: "Trusted CA certificates in PEM format. When empty, the last certificate of the client chain is the trusted certificate",
+									Computed:            true,
+									Attributes: map[string]schema.Attribute{
+										"type": schema.StringAttribute{
+											MarkdownDescription: "Variant discriminator.",
+											Computed:            true,
+										},
+										"file_path": schema.StringAttribute{
+											MarkdownDescription: "File path to read the secret from",
+											Computed:            true,
+										},
+										"value": schema.StringAttribute{
+											MarkdownDescription: "Text value",
+											Computed:            true,
+										},
+										"variable_name": schema.StringAttribute{
+											MarkdownDescription: "Environment variable name to read the secret from",
+											Computed:            true,
+										},
+									},
+								},
+								"certificate": schema.SingleNestedAttribute{
+									MarkdownDescription: "Client certificate chain in PEM format, leaf certificate first. Certificates read from a file are reloaded when the file changes",
+									Computed:            true,
+									Attributes: map[string]schema.Attribute{
+										"type": schema.StringAttribute{
+											MarkdownDescription: "Variant discriminator.",
+											Computed:            true,
+										},
+										"file_path": schema.StringAttribute{
+											MarkdownDescription: "File path to read the secret from",
+											Computed:            true,
+										},
+										"value": schema.StringAttribute{
+											MarkdownDescription: "Text value",
+											Computed:            true,
+										},
+										"variable_name": schema.StringAttribute{
+											MarkdownDescription: "Environment variable name to read the secret from",
+											Computed:            true,
+										},
+									},
+								},
+								"disable_plaintext_connection": schema.BoolAttribute{
+									MarkdownDescription: "Refuse coordinators and servers that do not use TLS",
+									Computed:            true,
+								},
+								"private_key": schema.SingleNestedAttribute{
+									MarkdownDescription: "Client private key in PEM format (PKCS#8, optionally encrypted). Keys read from a file are reloaded when the file changes",
+									Computed:            true,
+									Attributes: map[string]schema.Attribute{
+										"type": schema.StringAttribute{
+											MarkdownDescription: "Variant discriminator.",
+											Computed:            true,
+										},
+										"file_path": schema.StringAttribute{
+											MarkdownDescription: "File path to read the secret from",
+											Computed:            true,
+										},
+										"secret": schema.StringAttribute{
+											MarkdownDescription: "Password or secret value",
+											Computed:            true,
+											Sensitive:           true,
+										},
+										"variable_name": schema.StringAttribute{
+											MarkdownDescription: "Environment variable name to read the secret from",
+											Computed:            true,
+										},
+									},
+								},
+								"private_key_password": schema.SingleNestedAttribute{
+									MarkdownDescription: "Passphrase of an encrypted private key",
+									Computed:            true,
+									Attributes: map[string]schema.Attribute{
+										"type": schema.StringAttribute{
+											MarkdownDescription: "Variant discriminator.",
+											Computed:            true,
+										},
+										"file_path": schema.StringAttribute{
+											MarkdownDescription: "File path to read the secret from",
+											Computed:            true,
+										},
+										"secret": schema.StringAttribute{
+											MarkdownDescription: "Password or secret value",
+											Computed:            true,
+											Sensitive:           true,
+										},
+										"variable_name": schema.StringAttribute{
+											MarkdownDescription: "Environment variable name to read the secret from",
+											Computed:            true,
+										},
+									},
+								},
+								"verify_peers": schema.SetAttribute{
+									MarkdownDescription: "Peer verification rules in FoundationDB tls_verify_peers syntax; a peer is accepted when any rule matches. When empty, Check.Valid=1",
+									Computed:            true,
+									ElementType:         types.StringType,
+								},
+							},
+						},
+						"tls_settings": schema.SingleNestedAttribute{
+							MarkdownDescription: "Trusted certificate authorities, revocation lists and client certificate used when TLS is enabled",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"ca_certificates": schema.SingleNestedAttribute{
+									MarkdownDescription: "Trusted certificate authorities in PEM format. When set, they replace the system trust store",
+									Computed:            true,
+									Attributes: map[string]schema.Attribute{
+										"type": schema.StringAttribute{
+											MarkdownDescription: "Variant discriminator.",
+											Computed:            true,
+										},
+										"file_path": schema.StringAttribute{
+											MarkdownDescription: "File path to read the secret from",
+											Computed:            true,
+										},
+										"value": schema.StringAttribute{
+											MarkdownDescription: "Text value",
+											Computed:            true,
+										},
+										"variable_name": schema.StringAttribute{
+											MarkdownDescription: "Environment variable name to read the secret from",
+											Computed:            true,
+										},
+									},
+								},
+								"certificate": schema.SingleNestedAttribute{
+									MarkdownDescription: "Client certificate chain in PEM format, leaf certificate first, presented to the remote server",
+									Computed:            true,
+									Attributes: map[string]schema.Attribute{
+										"type": schema.StringAttribute{
+											MarkdownDescription: "Variant discriminator.",
+											Computed:            true,
+										},
+										"file_path": schema.StringAttribute{
+											MarkdownDescription: "File path to read the secret from",
+											Computed:            true,
+										},
+										"value": schema.StringAttribute{
+											MarkdownDescription: "Text value",
+											Computed:            true,
+										},
+										"variable_name": schema.StringAttribute{
+											MarkdownDescription: "Environment variable name to read the secret from",
+											Computed:            true,
+										},
+									},
+								},
+								"private_key": schema.SingleNestedAttribute{
+									MarkdownDescription: "Private key of the client certificate in PEM format",
+									Computed:            true,
+									Attributes: map[string]schema.Attribute{
+										"type": schema.StringAttribute{
+											MarkdownDescription: "Variant discriminator.",
+											Computed:            true,
+										},
+										"file_path": schema.StringAttribute{
+											MarkdownDescription: "File path to read the secret from",
+											Computed:            true,
+										},
+										"secret": schema.StringAttribute{
+											MarkdownDescription: "Password or secret value",
+											Computed:            true,
+											Sensitive:           true,
+										},
+										"variable_name": schema.StringAttribute{
+											MarkdownDescription: "Environment variable name to read the secret from",
+											Computed:            true,
+										},
+									},
+								},
+								"revocation_lists": schema.SingleNestedAttribute{
+									MarkdownDescription: "Certificate revocation lists in PEM format, checked against the trusted certificate authorities. Certificates issued by an authority without a matching list are accepted",
+									Computed:            true,
+									Attributes: map[string]schema.Attribute{
+										"type": schema.StringAttribute{
+											MarkdownDescription: "Variant discriminator.",
+											Computed:            true,
+										},
+										"file_path": schema.StringAttribute{
+											MarkdownDescription: "File path to read the secret from",
+											Computed:            true,
+										},
+										"value": schema.StringAttribute{
+											MarkdownDescription: "Text value",
+											Computed:            true,
+										},
+										"variable_name": schema.StringAttribute{
+											MarkdownDescription: "Environment variable name to read the secret from",
+											Computed:            true,
+										},
+									},
+								},
+								"verify_hostname": schema.BoolAttribute{
+									MarkdownDescription: "Whether the server certificate must be valid for the hostname. When disabled, the certificate only needs to chain to a trusted certificate authority",
+									Computed:            true,
+								},
+							},
+						},
+						"transaction_retry_delay": schema.Int64Attribute{
+							MarkdownDescription: "Transaction maximum retry delay",
+							Computed:            true,
+						},
+						"transaction_retry_limit": schema.Int64Attribute{
+							MarkdownDescription: "Transaction retry limit",
+							Computed:            true,
+						},
+						"transaction_timeout": schema.Int64Attribute{
+							MarkdownDescription: "Transaction timeout",
+							Computed:            true,
+						},
+						"url": schema.StringAttribute{
+							MarkdownDescription: "Custom blob service URL, for private endpoints or the Azurite emulator. When empty, it is derived from the storage account and the cloud environment",
+							Computed:            true,
+						},
+						"use_tls": schema.BoolAttribute{
+							MarkdownDescription: "Use TLS to connect to the store",
+							Computed:            true,
+						},
+						"verify_after_write": schema.BoolAttribute{
+							MarkdownDescription: "After each successful write, verify the object is readable on the backend. Defends against the rare case where an S3-compatible backend returns success but does not actually persist the data. Adds one extra request per write.",
+							Computed:            true,
+						},
+					},
+				},
 				"profile": schema.StringAttribute{
 					MarkdownDescription: "Used when retrieving credentials from a shared credentials file. If specified, the server will use the access key ID, secret access key, and session token (if available) associated with the given profile",
+					Computed:            true,
+				},
+				"protocol": schema.StringAttribute{
+					MarkdownDescription: "FoundationDB protocol version to speak. Negotiate accepts every supported version; a fixed version refuses clusters running any other",
 					Computed:            true,
 				},
 				"read_replicas": schema.ListNestedAttribute{
@@ -1819,6 +2650,10 @@ var generatedDataSources = []dataSourceDescriptor{
 						},
 					},
 				},
+				"read_timeout": schema.Int64Attribute{
+					MarkdownDescription: "Maximum time to wait for one side to return a whole blob before reading from the other side. It covers the full transfer, so set it above the time needed to read the largest blob from the slower store",
+					Computed:            true,
+				},
 				"region": schema.SingleNestedAttribute{
 					MarkdownDescription: "The S3 region where the bucket resides",
 					Computed:            true,
@@ -1833,6 +2668,642 @@ var generatedDataSources = []dataSourceDescriptor{
 						},
 						"url": schema.StringAttribute{
 							MarkdownDescription: "Endpoint URL",
+							Computed:            true,
+						},
+					},
+				},
+				"repair_interval": schema.Int64Attribute{
+					MarkdownDescription: "How often blobs missed by one side are copied to it or removed from it",
+					Computed:            true,
+				},
+				"response_timeout": schema.Int64Attribute{
+					MarkdownDescription: "Maximum time to wait for the database server to start answering a request before the connection is closed and the request fails. When unset, requests wait indefinitely.",
+					Computed:            true,
+				},
+				"secondary": schema.SingleNestedAttribute{
+					MarkdownDescription: "Store that holds a copy of every blob and serves reads when the primary is down or misses a blob",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"type": schema.StringAttribute{
+							MarkdownDescription: "Variant discriminator.",
+							Computed:            true,
+						},
+						"access_key_id": schema.SingleNestedAttribute{
+							MarkdownDescription: "Access key ID that identifies the S3 account",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"value": schema.StringAttribute{
+									MarkdownDescription: "Value",
+									Computed:            true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+						"allow_invalid_certs": schema.BoolAttribute{
+							MarkdownDescription: "Allow invalid TLS certificates when connecting to the S3 service",
+							Computed:            true,
+						},
+						"auth": schema.SingleNestedAttribute{
+							MarkdownDescription: "Authentication method used to access the Storage Account",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"account_key": schema.SingleNestedAttribute{
+									MarkdownDescription: "The shared key of the Azure Storage Account",
+									Computed:            true,
+									Attributes: map[string]schema.Attribute{
+										"type": schema.StringAttribute{
+											MarkdownDescription: "Variant discriminator.",
+											Computed:            true,
+										},
+										"file_path": schema.StringAttribute{
+											MarkdownDescription: "File path to read the secret from",
+											Computed:            true,
+										},
+										"secret": schema.StringAttribute{
+											MarkdownDescription: "Password or secret value",
+											Computed:            true,
+											Sensitive:           true,
+										},
+										"variable_name": schema.StringAttribute{
+											MarkdownDescription: "Environment variable name to read the secret from",
+											Computed:            true,
+										},
+									},
+								},
+								"client_id": schema.StringAttribute{
+									MarkdownDescription: "Application (client) ID of the service principal",
+									Computed:            true,
+								},
+								"client_secret": schema.SingleNestedAttribute{
+									MarkdownDescription: "Application client secret",
+									Computed:            true,
+									Attributes: map[string]schema.Attribute{
+										"type": schema.StringAttribute{
+											MarkdownDescription: "Variant discriminator.",
+											Computed:            true,
+										},
+										"file_path": schema.StringAttribute{
+											MarkdownDescription: "File path to read the secret from",
+											Computed:            true,
+										},
+										"secret": schema.StringAttribute{
+											MarkdownDescription: "Password or secret value",
+											Computed:            true,
+											Sensitive:           true,
+										},
+										"variable_name": schema.StringAttribute{
+											MarkdownDescription: "Environment variable name to read the secret from",
+											Computed:            true,
+										},
+									},
+								},
+								"sas_token": schema.SingleNestedAttribute{
+									MarkdownDescription: "SAS token granting read, write and delete permissions on the container. The leading '?' is optional",
+									Computed:            true,
+									Attributes: map[string]schema.Attribute{
+										"type": schema.StringAttribute{
+											MarkdownDescription: "Variant discriminator.",
+											Computed:            true,
+										},
+										"file_path": schema.StringAttribute{
+											MarkdownDescription: "File path to read the secret from",
+											Computed:            true,
+										},
+										"secret": schema.StringAttribute{
+											MarkdownDescription: "Password or secret value",
+											Computed:            true,
+											Sensitive:           true,
+										},
+										"variable_name": schema.StringAttribute{
+											MarkdownDescription: "Environment variable name to read the secret from",
+											Computed:            true,
+										},
+									},
+								},
+								"tenant_id": schema.StringAttribute{
+									MarkdownDescription: "Microsoft Entra ID tenant ID",
+									Computed:            true,
+								},
+								"token_file": schema.StringAttribute{
+									MarkdownDescription: "Path to the federated token file. When empty, the AZURE_FEDERATED_TOKEN_FILE environment variable is used",
+									Computed:            true,
+								},
+							},
+						},
+						"auth_secret": schema.SingleNestedAttribute{
+							MarkdownDescription: "Password to connect to the store",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"secret": schema.StringAttribute{
+									MarkdownDescription: "Password or secret value",
+									Computed:            true,
+									Sensitive:           true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+						"auth_username": schema.StringAttribute{
+							MarkdownDescription: "Username to connect to the store",
+							Computed:            true,
+						},
+						"bucket": schema.StringAttribute{
+							MarkdownDescription: "The S3 bucket where blobs (e-mail messages, Sieve scripts, etc.) will be stored",
+							Computed:            true,
+						},
+						"cluster": schema.SingleNestedAttribute{
+							MarkdownDescription: "How the FoundationDB cluster is located: from a cluster file or from coordinators entered manually",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"coordinators": schema.SetAttribute{
+									MarkdownDescription: "Coordinators as ip:port or hostname:port, with a ':tls' suffix for coordinators that require TLS",
+									Computed:            true,
+									ElementType:         types.StringType,
+								},
+								"description": schema.StringAttribute{
+									MarkdownDescription: "Cluster description, the part of the connection string before ':' (letters, digits and underscores)",
+									Computed:            true,
+								},
+								"id": schema.StringAttribute{
+									MarkdownDescription: "Cluster ID, the part of the connection string between ':' and '@' (letters and digits)",
+									Computed:            true,
+								},
+								"path": schema.StringAttribute{
+									MarkdownDescription: "Path to the cluster file. When empty, the platform default (/etc/foundationdb/fdb.cluster on Linux, /usr/local/etc/foundationdb/fdb.cluster on macOS and FreeBSD, C:\\ProgramData\\foundationdb\\fdb.cluster on Windows)",
+									Computed:            true,
+								},
+							},
+						},
+						"connect_timeout": schema.Int64Attribute{
+							MarkdownDescription: "Maximum time to wait for a connection to the database server to be established",
+							Computed:            true,
+						},
+						"container": schema.StringAttribute{
+							MarkdownDescription: "The name of the container in the Storage Account",
+							Computed:            true,
+						},
+						"database": schema.StringAttribute{
+							MarkdownDescription: "Name of the database",
+							Computed:            true,
+						},
+						"datacenter_id": schema.StringAttribute{
+							MarkdownDescription: "Data center ID (optional)",
+							Computed:            true,
+						},
+						"depth": schema.Int64Attribute{
+							MarkdownDescription: "Maximum depth of nested directories",
+							Computed:            true,
+						},
+						"environment": schema.StringAttribute{
+							MarkdownDescription: "Azure cloud environment, used to derive the default blob service URL and the Microsoft Entra ID authority",
+							Computed:            true,
+						},
+						"host": schema.StringAttribute{
+							MarkdownDescription: "Hostname of the database server",
+							Computed:            true,
+						},
+						"idle_timeout": schema.Int64Attribute{
+							MarkdownDescription: "Time an idle connection may stay open before the server closes it (sets the MySQL wait_timeout session variable)",
+							Computed:            true,
+						},
+						"key_prefix": schema.StringAttribute{
+							MarkdownDescription: "A prefix that will be added to the keys of all objects stored in the blob store",
+							Computed:            true,
+						},
+						"machine_id": schema.StringAttribute{
+							MarkdownDescription: "Machine ID in the FoundationDB cluster (optional)",
+							Computed:            true,
+						},
+						"max_allowed_packet": schema.Int64Attribute{
+							MarkdownDescription: "Maximum size of a packet in bytes",
+							Computed:            true,
+						},
+						"max_retries": schema.Int64Attribute{
+							MarkdownDescription: "The maximum number of times to retry failed requests. Set to 0 to disable retries",
+							Computed:            true,
+						},
+						"options": schema.StringAttribute{
+							MarkdownDescription: "Additional connection options",
+							Computed:            true,
+						},
+						"path": schema.StringAttribute{
+							MarkdownDescription: "Where to store the data in the server's filesystem",
+							Computed:            true,
+						},
+						"pool_max_connections": schema.Int64Attribute{
+							MarkdownDescription: "Maximum number of connections to the store. When unset, 4 per CPU core, between 16 and 32.",
+							Computed:            true,
+						},
+						"pool_min_connections": schema.Int64Attribute{
+							MarkdownDescription: "Minimum number of connections to the store",
+							Computed:            true,
+						},
+						"pool_recycling_method": schema.StringAttribute{
+							MarkdownDescription: "Method to use when recycling connections in the pool",
+							Computed:            true,
+						},
+						"port": schema.Int64Attribute{
+							MarkdownDescription: "Port of the database server",
+							Computed:            true,
+						},
+						"profile": schema.StringAttribute{
+							MarkdownDescription: "Used when retrieving credentials from a shared credentials file. If specified, the server will use the access key ID, secret access key, and session token (if available) associated with the given profile",
+							Computed:            true,
+						},
+						"protocol": schema.StringAttribute{
+							MarkdownDescription: "FoundationDB protocol version to speak. Negotiate accepts every supported version; a fixed version refuses clusters running any other",
+							Computed:            true,
+						},
+						"read_replicas": schema.ListNestedAttribute{
+							MarkdownDescription: "List of read replicas for the store Requires an Enterprise license.",
+							Computed:            true,
+							NestedObject: schema.NestedAttributeObject{
+								Attributes: map[string]schema.Attribute{
+									"auth_secret": schema.SingleNestedAttribute{
+										MarkdownDescription: "Password to connect to the store",
+										Computed:            true,
+										Attributes: map[string]schema.Attribute{
+											"type": schema.StringAttribute{
+												MarkdownDescription: "Variant discriminator.",
+												Computed:            true,
+											},
+											"file_path": schema.StringAttribute{
+												MarkdownDescription: "File path to read the secret from",
+												Computed:            true,
+											},
+											"secret": schema.StringAttribute{
+												MarkdownDescription: "Password or secret value",
+												Computed:            true,
+												Sensitive:           true,
+											},
+											"variable_name": schema.StringAttribute{
+												MarkdownDescription: "Environment variable name to read the secret from",
+												Computed:            true,
+											},
+										},
+									},
+									"auth_username": schema.StringAttribute{
+										MarkdownDescription: "Username to connect to the store",
+										Computed:            true,
+									},
+									"database": schema.StringAttribute{
+										MarkdownDescription: "Name of the database",
+										Computed:            true,
+									},
+									"host": schema.StringAttribute{
+										MarkdownDescription: "Hostname of the database server",
+										Computed:            true,
+									},
+									"options": schema.StringAttribute{
+										MarkdownDescription: "Additional connection options",
+										Computed:            true,
+									},
+									"port": schema.Int64Attribute{
+										MarkdownDescription: "Port of the database server",
+										Computed:            true,
+									},
+								},
+							},
+						},
+						"region": schema.SingleNestedAttribute{
+							MarkdownDescription: "The S3 region where the bucket resides",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"region": schema.StringAttribute{
+									MarkdownDescription: "Region name",
+									Computed:            true,
+								},
+								"url": schema.StringAttribute{
+									MarkdownDescription: "Endpoint URL",
+									Computed:            true,
+								},
+							},
+						},
+						"response_timeout": schema.Int64Attribute{
+							MarkdownDescription: "Maximum time to wait for the database server to start answering a request before the connection is closed and the request fails. When unset, requests wait indefinitely.",
+							Computed:            true,
+						},
+						"secret_key": schema.SingleNestedAttribute{
+							MarkdownDescription: "The secret access key for the S3 account",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"secret": schema.StringAttribute{
+									MarkdownDescription: "Password or secret value",
+									Computed:            true,
+									Sensitive:           true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+						"session_token": schema.SingleNestedAttribute{
+							MarkdownDescription: "Session token for temporary credentials, sent as the x-amz-security-token header",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"secret": schema.StringAttribute{
+									MarkdownDescription: "Password or secret value",
+									Computed:            true,
+									Sensitive:           true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+						"storage_account": schema.StringAttribute{
+							MarkdownDescription: "The Azure Storage Account where blobs (e-mail messages, Sieve scripts, etc.) will be stored",
+							Computed:            true,
+						},
+						"timeout": schema.Int64Attribute{
+							MarkdownDescription: "Request timeout for S3 operations",
+							Computed:            true,
+						},
+						"tls": schema.SingleNestedAttribute{
+							MarkdownDescription: "TLS certificates and policy used for coordinators and servers with a ':tls' address",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"ca_certificate": schema.SingleNestedAttribute{
+									MarkdownDescription: "Trusted CA certificates in PEM format. When empty, the last certificate of the client chain is the trusted certificate",
+									Computed:            true,
+									Attributes: map[string]schema.Attribute{
+										"type": schema.StringAttribute{
+											MarkdownDescription: "Variant discriminator.",
+											Computed:            true,
+										},
+										"file_path": schema.StringAttribute{
+											MarkdownDescription: "File path to read the secret from",
+											Computed:            true,
+										},
+										"value": schema.StringAttribute{
+											MarkdownDescription: "Text value",
+											Computed:            true,
+										},
+										"variable_name": schema.StringAttribute{
+											MarkdownDescription: "Environment variable name to read the secret from",
+											Computed:            true,
+										},
+									},
+								},
+								"certificate": schema.SingleNestedAttribute{
+									MarkdownDescription: "Client certificate chain in PEM format, leaf certificate first. Certificates read from a file are reloaded when the file changes",
+									Computed:            true,
+									Attributes: map[string]schema.Attribute{
+										"type": schema.StringAttribute{
+											MarkdownDescription: "Variant discriminator.",
+											Computed:            true,
+										},
+										"file_path": schema.StringAttribute{
+											MarkdownDescription: "File path to read the secret from",
+											Computed:            true,
+										},
+										"value": schema.StringAttribute{
+											MarkdownDescription: "Text value",
+											Computed:            true,
+										},
+										"variable_name": schema.StringAttribute{
+											MarkdownDescription: "Environment variable name to read the secret from",
+											Computed:            true,
+										},
+									},
+								},
+								"disable_plaintext_connection": schema.BoolAttribute{
+									MarkdownDescription: "Refuse coordinators and servers that do not use TLS",
+									Computed:            true,
+								},
+								"private_key": schema.SingleNestedAttribute{
+									MarkdownDescription: "Client private key in PEM format (PKCS#8, optionally encrypted). Keys read from a file are reloaded when the file changes",
+									Computed:            true,
+									Attributes: map[string]schema.Attribute{
+										"type": schema.StringAttribute{
+											MarkdownDescription: "Variant discriminator.",
+											Computed:            true,
+										},
+										"file_path": schema.StringAttribute{
+											MarkdownDescription: "File path to read the secret from",
+											Computed:            true,
+										},
+										"secret": schema.StringAttribute{
+											MarkdownDescription: "Password or secret value",
+											Computed:            true,
+											Sensitive:           true,
+										},
+										"variable_name": schema.StringAttribute{
+											MarkdownDescription: "Environment variable name to read the secret from",
+											Computed:            true,
+										},
+									},
+								},
+								"private_key_password": schema.SingleNestedAttribute{
+									MarkdownDescription: "Passphrase of an encrypted private key",
+									Computed:            true,
+									Attributes: map[string]schema.Attribute{
+										"type": schema.StringAttribute{
+											MarkdownDescription: "Variant discriminator.",
+											Computed:            true,
+										},
+										"file_path": schema.StringAttribute{
+											MarkdownDescription: "File path to read the secret from",
+											Computed:            true,
+										},
+										"secret": schema.StringAttribute{
+											MarkdownDescription: "Password or secret value",
+											Computed:            true,
+											Sensitive:           true,
+										},
+										"variable_name": schema.StringAttribute{
+											MarkdownDescription: "Environment variable name to read the secret from",
+											Computed:            true,
+										},
+									},
+								},
+								"verify_peers": schema.SetAttribute{
+									MarkdownDescription: "Peer verification rules in FoundationDB tls_verify_peers syntax; a peer is accepted when any rule matches. When empty, Check.Valid=1",
+									Computed:            true,
+									ElementType:         types.StringType,
+								},
+							},
+						},
+						"tls_settings": schema.SingleNestedAttribute{
+							MarkdownDescription: "Trusted certificate authorities, revocation lists and client certificate used when TLS is enabled",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"ca_certificates": schema.SingleNestedAttribute{
+									MarkdownDescription: "Trusted certificate authorities in PEM format. When set, they replace the system trust store",
+									Computed:            true,
+									Attributes: map[string]schema.Attribute{
+										"type": schema.StringAttribute{
+											MarkdownDescription: "Variant discriminator.",
+											Computed:            true,
+										},
+										"file_path": schema.StringAttribute{
+											MarkdownDescription: "File path to read the secret from",
+											Computed:            true,
+										},
+										"value": schema.StringAttribute{
+											MarkdownDescription: "Text value",
+											Computed:            true,
+										},
+										"variable_name": schema.StringAttribute{
+											MarkdownDescription: "Environment variable name to read the secret from",
+											Computed:            true,
+										},
+									},
+								},
+								"certificate": schema.SingleNestedAttribute{
+									MarkdownDescription: "Client certificate chain in PEM format, leaf certificate first, presented to the remote server",
+									Computed:            true,
+									Attributes: map[string]schema.Attribute{
+										"type": schema.StringAttribute{
+											MarkdownDescription: "Variant discriminator.",
+											Computed:            true,
+										},
+										"file_path": schema.StringAttribute{
+											MarkdownDescription: "File path to read the secret from",
+											Computed:            true,
+										},
+										"value": schema.StringAttribute{
+											MarkdownDescription: "Text value",
+											Computed:            true,
+										},
+										"variable_name": schema.StringAttribute{
+											MarkdownDescription: "Environment variable name to read the secret from",
+											Computed:            true,
+										},
+									},
+								},
+								"private_key": schema.SingleNestedAttribute{
+									MarkdownDescription: "Private key of the client certificate in PEM format",
+									Computed:            true,
+									Attributes: map[string]schema.Attribute{
+										"type": schema.StringAttribute{
+											MarkdownDescription: "Variant discriminator.",
+											Computed:            true,
+										},
+										"file_path": schema.StringAttribute{
+											MarkdownDescription: "File path to read the secret from",
+											Computed:            true,
+										},
+										"secret": schema.StringAttribute{
+											MarkdownDescription: "Password or secret value",
+											Computed:            true,
+											Sensitive:           true,
+										},
+										"variable_name": schema.StringAttribute{
+											MarkdownDescription: "Environment variable name to read the secret from",
+											Computed:            true,
+										},
+									},
+								},
+								"revocation_lists": schema.SingleNestedAttribute{
+									MarkdownDescription: "Certificate revocation lists in PEM format, checked against the trusted certificate authorities. Certificates issued by an authority without a matching list are accepted",
+									Computed:            true,
+									Attributes: map[string]schema.Attribute{
+										"type": schema.StringAttribute{
+											MarkdownDescription: "Variant discriminator.",
+											Computed:            true,
+										},
+										"file_path": schema.StringAttribute{
+											MarkdownDescription: "File path to read the secret from",
+											Computed:            true,
+										},
+										"value": schema.StringAttribute{
+											MarkdownDescription: "Text value",
+											Computed:            true,
+										},
+										"variable_name": schema.StringAttribute{
+											MarkdownDescription: "Environment variable name to read the secret from",
+											Computed:            true,
+										},
+									},
+								},
+								"verify_hostname": schema.BoolAttribute{
+									MarkdownDescription: "Whether the server certificate must be valid for the hostname. When disabled, the certificate only needs to chain to a trusted certificate authority",
+									Computed:            true,
+								},
+							},
+						},
+						"transaction_retry_delay": schema.Int64Attribute{
+							MarkdownDescription: "Transaction maximum retry delay",
+							Computed:            true,
+						},
+						"transaction_retry_limit": schema.Int64Attribute{
+							MarkdownDescription: "Transaction retry limit",
+							Computed:            true,
+						},
+						"transaction_timeout": schema.Int64Attribute{
+							MarkdownDescription: "Transaction timeout",
+							Computed:            true,
+						},
+						"url": schema.StringAttribute{
+							MarkdownDescription: "Custom blob service URL, for private endpoints or the Azurite emulator. When empty, it is derived from the storage account and the cloud environment",
+							Computed:            true,
+						},
+						"use_tls": schema.BoolAttribute{
+							MarkdownDescription: "Use TLS to connect to the store",
+							Computed:            true,
+						},
+						"verify_after_write": schema.BoolAttribute{
+							MarkdownDescription: "After each successful write, verify the object is readable on the backend. Defends against the rare case where an S3-compatible backend returns success but does not actually persist the data. Adds one extra request per write.",
 							Computed:            true,
 						},
 					},
@@ -2044,9 +3515,32 @@ var generatedDataSources = []dataSourceDescriptor{
 								MarkdownDescription: "The S3 bucket where blobs (e-mail messages, Sieve scripts, etc.) will be stored",
 								Computed:            true,
 							},
-							"cluster_file": schema.StringAttribute{
-								MarkdownDescription: "Path to the cluster file for the FoundationDB cluster",
+							"cluster": schema.SingleNestedAttribute{
+								MarkdownDescription: "How the FoundationDB cluster is located: from a cluster file or from coordinators entered manually",
 								Computed:            true,
+								Attributes: map[string]schema.Attribute{
+									"type": schema.StringAttribute{
+										MarkdownDescription: "Variant discriminator.",
+										Computed:            true,
+									},
+									"coordinators": schema.SetAttribute{
+										MarkdownDescription: "Coordinators as ip:port or hostname:port, with a ':tls' suffix for coordinators that require TLS",
+										Computed:            true,
+										ElementType:         types.StringType,
+									},
+									"description": schema.StringAttribute{
+										MarkdownDescription: "Cluster description, the part of the connection string before ':' (letters, digits and underscores)",
+										Computed:            true,
+									},
+									"id": schema.StringAttribute{
+										MarkdownDescription: "Cluster ID, the part of the connection string between ':' and '@' (letters and digits)",
+										Computed:            true,
+									},
+									"path": schema.StringAttribute{
+										MarkdownDescription: "Path to the cluster file. When empty, the platform default (/etc/foundationdb/fdb.cluster on Linux, /usr/local/etc/foundationdb/fdb.cluster on macOS and FreeBSD, C:\\ProgramData\\foundationdb\\fdb.cluster on Windows)",
+										Computed:            true,
+									},
+								},
 							},
 							"connect_timeout": schema.Int64Attribute{
 								MarkdownDescription: "Maximum time to wait for a connection to the database server to be established",
@@ -2124,6 +3618,10 @@ var generatedDataSources = []dataSourceDescriptor{
 								MarkdownDescription: "Used when retrieving credentials from a shared credentials file. If specified, the server will use the access key ID, secret access key, and session token (if available) associated with the given profile",
 								Computed:            true,
 							},
+							"protocol": schema.StringAttribute{
+								MarkdownDescription: "FoundationDB protocol version to speak. Negotiate accepts every supported version; a fixed version refuses clusters running any other",
+								Computed:            true,
+							},
 							"read_replicas": schema.ListNestedAttribute{
 								MarkdownDescription: "List of read replicas for the store Requires an Enterprise license.",
 								Computed:            true,
@@ -2193,6 +3691,10 @@ var generatedDataSources = []dataSourceDescriptor{
 									},
 								},
 							},
+							"response_timeout": schema.Int64Attribute{
+								MarkdownDescription: "Maximum time to wait for the database server to start answering a request before the connection is closed and the request fails. When unset, requests wait indefinitely.",
+								Computed:            true,
+							},
 							"secret_key": schema.SingleNestedAttribute{
 								MarkdownDescription: "The secret access key for the S3 account",
 								Computed:            true,
@@ -2247,6 +3749,218 @@ var generatedDataSources = []dataSourceDescriptor{
 								MarkdownDescription: "Request timeout for S3 operations",
 								Computed:            true,
 							},
+							"tls": schema.SingleNestedAttribute{
+								MarkdownDescription: "TLS certificates and policy used for coordinators and servers with a ':tls' address",
+								Computed:            true,
+								Attributes: map[string]schema.Attribute{
+									"type": schema.StringAttribute{
+										MarkdownDescription: "Variant discriminator.",
+										Computed:            true,
+									},
+									"ca_certificate": schema.SingleNestedAttribute{
+										MarkdownDescription: "Trusted CA certificates in PEM format. When empty, the last certificate of the client chain is the trusted certificate",
+										Computed:            true,
+										Attributes: map[string]schema.Attribute{
+											"type": schema.StringAttribute{
+												MarkdownDescription: "Variant discriminator.",
+												Computed:            true,
+											},
+											"file_path": schema.StringAttribute{
+												MarkdownDescription: "File path to read the secret from",
+												Computed:            true,
+											},
+											"value": schema.StringAttribute{
+												MarkdownDescription: "Text value",
+												Computed:            true,
+											},
+											"variable_name": schema.StringAttribute{
+												MarkdownDescription: "Environment variable name to read the secret from",
+												Computed:            true,
+											},
+										},
+									},
+									"certificate": schema.SingleNestedAttribute{
+										MarkdownDescription: "Client certificate chain in PEM format, leaf certificate first. Certificates read from a file are reloaded when the file changes",
+										Computed:            true,
+										Attributes: map[string]schema.Attribute{
+											"type": schema.StringAttribute{
+												MarkdownDescription: "Variant discriminator.",
+												Computed:            true,
+											},
+											"file_path": schema.StringAttribute{
+												MarkdownDescription: "File path to read the secret from",
+												Computed:            true,
+											},
+											"value": schema.StringAttribute{
+												MarkdownDescription: "Text value",
+												Computed:            true,
+											},
+											"variable_name": schema.StringAttribute{
+												MarkdownDescription: "Environment variable name to read the secret from",
+												Computed:            true,
+											},
+										},
+									},
+									"disable_plaintext_connection": schema.BoolAttribute{
+										MarkdownDescription: "Refuse coordinators and servers that do not use TLS",
+										Computed:            true,
+									},
+									"private_key": schema.SingleNestedAttribute{
+										MarkdownDescription: "Client private key in PEM format (PKCS#8, optionally encrypted). Keys read from a file are reloaded when the file changes",
+										Computed:            true,
+										Attributes: map[string]schema.Attribute{
+											"type": schema.StringAttribute{
+												MarkdownDescription: "Variant discriminator.",
+												Computed:            true,
+											},
+											"file_path": schema.StringAttribute{
+												MarkdownDescription: "File path to read the secret from",
+												Computed:            true,
+											},
+											"secret": schema.StringAttribute{
+												MarkdownDescription: "Password or secret value",
+												Computed:            true,
+												Sensitive:           true,
+											},
+											"variable_name": schema.StringAttribute{
+												MarkdownDescription: "Environment variable name to read the secret from",
+												Computed:            true,
+											},
+										},
+									},
+									"private_key_password": schema.SingleNestedAttribute{
+										MarkdownDescription: "Passphrase of an encrypted private key",
+										Computed:            true,
+										Attributes: map[string]schema.Attribute{
+											"type": schema.StringAttribute{
+												MarkdownDescription: "Variant discriminator.",
+												Computed:            true,
+											},
+											"file_path": schema.StringAttribute{
+												MarkdownDescription: "File path to read the secret from",
+												Computed:            true,
+											},
+											"secret": schema.StringAttribute{
+												MarkdownDescription: "Password or secret value",
+												Computed:            true,
+												Sensitive:           true,
+											},
+											"variable_name": schema.StringAttribute{
+												MarkdownDescription: "Environment variable name to read the secret from",
+												Computed:            true,
+											},
+										},
+									},
+									"verify_peers": schema.SetAttribute{
+										MarkdownDescription: "Peer verification rules in FoundationDB tls_verify_peers syntax; a peer is accepted when any rule matches. When empty, Check.Valid=1",
+										Computed:            true,
+										ElementType:         types.StringType,
+									},
+								},
+							},
+							"tls_settings": schema.SingleNestedAttribute{
+								MarkdownDescription: "Trusted certificate authorities, revocation lists and client certificate used when TLS is enabled",
+								Computed:            true,
+								Attributes: map[string]schema.Attribute{
+									"type": schema.StringAttribute{
+										MarkdownDescription: "Variant discriminator.",
+										Computed:            true,
+									},
+									"ca_certificates": schema.SingleNestedAttribute{
+										MarkdownDescription: "Trusted certificate authorities in PEM format. When set, they replace the system trust store",
+										Computed:            true,
+										Attributes: map[string]schema.Attribute{
+											"type": schema.StringAttribute{
+												MarkdownDescription: "Variant discriminator.",
+												Computed:            true,
+											},
+											"file_path": schema.StringAttribute{
+												MarkdownDescription: "File path to read the secret from",
+												Computed:            true,
+											},
+											"value": schema.StringAttribute{
+												MarkdownDescription: "Text value",
+												Computed:            true,
+											},
+											"variable_name": schema.StringAttribute{
+												MarkdownDescription: "Environment variable name to read the secret from",
+												Computed:            true,
+											},
+										},
+									},
+									"certificate": schema.SingleNestedAttribute{
+										MarkdownDescription: "Client certificate chain in PEM format, leaf certificate first, presented to the remote server",
+										Computed:            true,
+										Attributes: map[string]schema.Attribute{
+											"type": schema.StringAttribute{
+												MarkdownDescription: "Variant discriminator.",
+												Computed:            true,
+											},
+											"file_path": schema.StringAttribute{
+												MarkdownDescription: "File path to read the secret from",
+												Computed:            true,
+											},
+											"value": schema.StringAttribute{
+												MarkdownDescription: "Text value",
+												Computed:            true,
+											},
+											"variable_name": schema.StringAttribute{
+												MarkdownDescription: "Environment variable name to read the secret from",
+												Computed:            true,
+											},
+										},
+									},
+									"private_key": schema.SingleNestedAttribute{
+										MarkdownDescription: "Private key of the client certificate in PEM format",
+										Computed:            true,
+										Attributes: map[string]schema.Attribute{
+											"type": schema.StringAttribute{
+												MarkdownDescription: "Variant discriminator.",
+												Computed:            true,
+											},
+											"file_path": schema.StringAttribute{
+												MarkdownDescription: "File path to read the secret from",
+												Computed:            true,
+											},
+											"secret": schema.StringAttribute{
+												MarkdownDescription: "Password or secret value",
+												Computed:            true,
+												Sensitive:           true,
+											},
+											"variable_name": schema.StringAttribute{
+												MarkdownDescription: "Environment variable name to read the secret from",
+												Computed:            true,
+											},
+										},
+									},
+									"revocation_lists": schema.SingleNestedAttribute{
+										MarkdownDescription: "Certificate revocation lists in PEM format, checked against the trusted certificate authorities. Certificates issued by an authority without a matching list are accepted",
+										Computed:            true,
+										Attributes: map[string]schema.Attribute{
+											"type": schema.StringAttribute{
+												MarkdownDescription: "Variant discriminator.",
+												Computed:            true,
+											},
+											"file_path": schema.StringAttribute{
+												MarkdownDescription: "File path to read the secret from",
+												Computed:            true,
+											},
+											"value": schema.StringAttribute{
+												MarkdownDescription: "Text value",
+												Computed:            true,
+											},
+											"variable_name": schema.StringAttribute{
+												MarkdownDescription: "Environment variable name to read the secret from",
+												Computed:            true,
+											},
+										},
+									},
+									"verify_hostname": schema.BoolAttribute{
+										MarkdownDescription: "Whether the server certificate must be valid for the hostname. When disabled, the certificate only needs to chain to a trusted certificate authority",
+										Computed:            true,
+									},
+								},
+							},
 							"transaction_retry_delay": schema.Int64Attribute{
 								MarkdownDescription: "Transaction maximum retry delay",
 								Computed:            true,
@@ -2278,6 +3992,218 @@ var generatedDataSources = []dataSourceDescriptor{
 					MarkdownDescription: "Request timeout for S3 operations",
 					Computed:            true,
 				},
+				"tls": schema.SingleNestedAttribute{
+					MarkdownDescription: "TLS certificates and policy used for coordinators and servers with a ':tls' address",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"type": schema.StringAttribute{
+							MarkdownDescription: "Variant discriminator.",
+							Computed:            true,
+						},
+						"ca_certificate": schema.SingleNestedAttribute{
+							MarkdownDescription: "Trusted CA certificates in PEM format. When empty, the last certificate of the client chain is the trusted certificate",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"value": schema.StringAttribute{
+									MarkdownDescription: "Text value",
+									Computed:            true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+						"certificate": schema.SingleNestedAttribute{
+							MarkdownDescription: "Client certificate chain in PEM format, leaf certificate first. Certificates read from a file are reloaded when the file changes",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"value": schema.StringAttribute{
+									MarkdownDescription: "Text value",
+									Computed:            true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+						"disable_plaintext_connection": schema.BoolAttribute{
+							MarkdownDescription: "Refuse coordinators and servers that do not use TLS",
+							Computed:            true,
+						},
+						"private_key": schema.SingleNestedAttribute{
+							MarkdownDescription: "Client private key in PEM format (PKCS#8, optionally encrypted). Keys read from a file are reloaded when the file changes",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"secret": schema.StringAttribute{
+									MarkdownDescription: "Password or secret value",
+									Computed:            true,
+									Sensitive:           true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+						"private_key_password": schema.SingleNestedAttribute{
+							MarkdownDescription: "Passphrase of an encrypted private key",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"secret": schema.StringAttribute{
+									MarkdownDescription: "Password or secret value",
+									Computed:            true,
+									Sensitive:           true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+						"verify_peers": schema.SetAttribute{
+							MarkdownDescription: "Peer verification rules in FoundationDB tls_verify_peers syntax; a peer is accepted when any rule matches. When empty, Check.Valid=1",
+							Computed:            true,
+							ElementType:         types.StringType,
+						},
+					},
+				},
+				"tls_settings": schema.SingleNestedAttribute{
+					MarkdownDescription: "Trusted certificate authorities, revocation lists and client certificate used when TLS is enabled",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"type": schema.StringAttribute{
+							MarkdownDescription: "Variant discriminator.",
+							Computed:            true,
+						},
+						"ca_certificates": schema.SingleNestedAttribute{
+							MarkdownDescription: "Trusted certificate authorities in PEM format. When set, they replace the system trust store",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"value": schema.StringAttribute{
+									MarkdownDescription: "Text value",
+									Computed:            true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+						"certificate": schema.SingleNestedAttribute{
+							MarkdownDescription: "Client certificate chain in PEM format, leaf certificate first, presented to the remote server",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"value": schema.StringAttribute{
+									MarkdownDescription: "Text value",
+									Computed:            true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+						"private_key": schema.SingleNestedAttribute{
+							MarkdownDescription: "Private key of the client certificate in PEM format",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"secret": schema.StringAttribute{
+									MarkdownDescription: "Password or secret value",
+									Computed:            true,
+									Sensitive:           true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+						"revocation_lists": schema.SingleNestedAttribute{
+							MarkdownDescription: "Certificate revocation lists in PEM format, checked against the trusted certificate authorities. Certificates issued by an authority without a matching list are accepted",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"value": schema.StringAttribute{
+									MarkdownDescription: "Text value",
+									Computed:            true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+						"verify_hostname": schema.BoolAttribute{
+							MarkdownDescription: "Whether the server certificate must be valid for the hostname. When disabled, the certificate only needs to chain to a trusted certificate authority",
+							Computed:            true,
+						},
+					},
+				},
 				"transaction_retry_delay": schema.Int64Attribute{
 					MarkdownDescription: "Transaction maximum retry delay",
 					Computed:            true,
@@ -2300,6 +4226,10 @@ var generatedDataSources = []dataSourceDescriptor{
 				},
 				"verify_after_write": schema.BoolAttribute{
 					MarkdownDescription: "After each successful write, verify the object is readable on the backend. Defends against the rare case where an S3-compatible backend returns success but does not actually persist the data. Adds one extra request per write.",
+					Computed:            true,
+				},
+				"write_timeout": schema.Int64Attribute{
+					MarkdownDescription: "Base time to wait for one side to store or delete a blob before recording it for repair. One second is added for every megabyte written, so large blobs are not cut off on slow links",
 					Computed:            true,
 				},
 			},
@@ -2340,6 +4270,38 @@ var generatedDataSources = []dataSourceDescriptor{
 		Plural:   true,
 		Schema: schema.Schema{
 			MarkdownDescription: "Lists the identifiers of all `x:BlockedIp` objects on the server.",
+			Attributes: map[string]schema.Attribute{
+				"ids": schema.SetAttribute{
+					MarkdownDescription: "Identifiers of all objects of this type.",
+					Computed:            true,
+					ElementType:         types.StringType,
+				},
+			},
+		},
+	},
+	{
+		Name:     "blocked_sender",
+		JMAPType: "x:BlockedSender",
+		Schema: schema.Schema{
+			MarkdownDescription: "A sender whose mail goes to the Junk folder.",
+			Attributes: map[string]schema.Attribute{
+				"id": schema.StringAttribute{
+					MarkdownDescription: "Identifier of the object.",
+					Required:            true,
+				},
+				"address": schema.StringAttribute{
+					MarkdownDescription: "Email address, or a domain written as @example.org, which also covers its subdomains",
+					Computed:            true,
+				},
+			},
+		},
+	},
+	{
+		Name:     "blocked_senders",
+		JMAPType: "x:BlockedSender",
+		Plural:   true,
+		Schema: schema.Schema{
+			MarkdownDescription: "Lists the identifiers of all `x:BlockedSender` objects on the server.",
 			Attributes: map[string]schema.Attribute{
 				"ids": schema.SetAttribute{
 					MarkdownDescription: "Identifiers of all objects of this type.",
@@ -2436,6 +4398,10 @@ var generatedDataSources = []dataSourceDescriptor{
 					MarkdownDescription: "Maximum size of the calendar and events cache",
 					Computed:            true,
 				},
+				"exchange": schema.Int64Attribute{
+					MarkdownDescription: "Maximum size of the Exchange account cache, which holds for each account the identifiers that Exchange clients use for messages, calendar and contact items and folders and their mapping to the stored items, along with the account's replica GUIDs, named properties, categories, ActiveSync devices and folder change numbers",
+					Computed:            true,
+				},
 				"external_public_keys": schema.Int64Attribute{
 					MarkdownDescription: "Maximum size of the cache of parsed recipient keys used by the encryption gateway",
 					Computed:            true,
@@ -2497,7 +4463,7 @@ var generatedDataSources = []dataSourceDescriptor{
 							Computed:            true,
 						},
 						"chunk_size": schema.Int64Attribute{
-							MarkdownDescription: "Size of each snapshot chunk written to Redis",
+							MarkdownDescription: "Size of each snapshot chunk, stored as one value. Smaller chunks hold up other requests to the store for less time",
 							Computed:            true,
 						},
 						"flush_changes": schema.Int64Attribute{
@@ -2521,11 +4487,11 @@ var generatedDataSources = []dataSourceDescriptor{
 							Computed:            true,
 						},
 						"retention": schema.Int64Attribute{
-							MarkdownDescription: "How long a snapshot survives in Redis without being rewritten before it expires",
+							MarkdownDescription: "How long a snapshot survives in Stalwart Keep or Redis without being rewritten before it expires. Loading a snapshot does not extend it, so the deployment holds the snapshots of every account written within this period, which can need far more memory than the rest of the in-memory data",
 							Computed:            true,
 						},
 						"store": schema.SingleNestedAttribute{
-							MarkdownDescription: "Redis deployment in which cache snapshots are stored",
+							MarkdownDescription: "Stalwart Keep or Redis deployment in which cache snapshots are stored",
 							Computed:            true,
 							Attributes: map[string]schema.Attribute{
 								"type": schema.StringAttribute{
@@ -2556,6 +4522,10 @@ var generatedDataSources = []dataSourceDescriptor{
 								},
 								"allow_invalid_certs": schema.BoolAttribute{
 									MarkdownDescription: "Allow invalid TLS certificates when connecting to the Redis server",
+									Computed:            true,
+								},
+								"attempt_timeout": schema.Int64Attribute{
+									MarkdownDescription: "Maximum time to wait for the reply to one attempt of a request",
 									Computed:            true,
 								},
 								"auth": schema.SingleNestedAttribute{
@@ -2680,12 +4650,43 @@ var generatedDataSources = []dataSourceDescriptor{
 									MarkdownDescription: "The S3 bucket where blobs (e-mail messages, Sieve scripts, etc.) will be stored",
 									Computed:            true,
 								},
-								"cluster_file": schema.StringAttribute{
-									MarkdownDescription: "Path to the cluster file for the FoundationDB cluster",
+								"cluster": schema.SingleNestedAttribute{
+									MarkdownDescription: "How the FoundationDB cluster is located: from a cluster file or from coordinators entered manually",
+									Computed:            true,
+									Attributes: map[string]schema.Attribute{
+										"type": schema.StringAttribute{
+											MarkdownDescription: "Variant discriminator.",
+											Computed:            true,
+										},
+										"coordinators": schema.SetAttribute{
+											MarkdownDescription: "Coordinators as ip:port or hostname:port, with a ':tls' suffix for coordinators that require TLS",
+											Computed:            true,
+											ElementType:         types.StringType,
+										},
+										"description": schema.StringAttribute{
+											MarkdownDescription: "Cluster description, the part of the connection string before ':' (letters, digits and underscores)",
+											Computed:            true,
+										},
+										"id": schema.StringAttribute{
+											MarkdownDescription: "Cluster ID, the part of the connection string between ':' and '@' (letters and digits)",
+											Computed:            true,
+										},
+										"path": schema.StringAttribute{
+											MarkdownDescription: "Path to the cluster file. When empty, the platform default (/etc/foundationdb/fdb.cluster on Linux, /usr/local/etc/foundationdb/fdb.cluster on macOS and FreeBSD, C:\\ProgramData\\foundationdb\\fdb.cluster on Windows)",
+											Computed:            true,
+										},
+									},
+								},
+								"cluster_discovery": schema.BoolAttribute{
+									MarkdownDescription: "Learn the members of a Stalwart Keep cluster from the servers listed and place each key on the member that owns it. Requires the cluster secret",
 									Computed:            true,
 								},
 								"connect_timeout": schema.Int64Attribute{
 									MarkdownDescription: "Maximum time to wait for a new connection to the Redis server to be established",
+									Computed:            true,
+								},
+								"connections": schema.Int64Attribute{
+									MarkdownDescription: "Number of connections per server when no cluster secret is set",
 									Computed:            true,
 								},
 								"container": schema.StringAttribute{
@@ -2700,8 +4701,8 @@ var generatedDataSources = []dataSourceDescriptor{
 									MarkdownDescription: "Data center ID (optional)",
 									Computed:            true,
 								},
-								"depth": schema.Int64Attribute{
-									MarkdownDescription: "Maximum depth of nested directories",
+								"deadline": schema.Int64Attribute{
+									MarkdownDescription: "Maximum time a request may take over all its attempts. Must not be shorter than the attempt timeout",
 									Computed:            true,
 								},
 								"environment": schema.StringAttribute{
@@ -2711,6 +4712,11 @@ var generatedDataSources = []dataSourceDescriptor{
 								"host": schema.StringAttribute{
 									MarkdownDescription: "Hostname of the database server",
 									Computed:            true,
+								},
+								"hosts": schema.SetAttribute{
+									MarkdownDescription: "Stalwart Keep servers to connect to, as host:port pairs. With cluster discovery these are the seeds from which the members are learned; without it only the first one is used",
+									Computed:            true,
+									ElementType:         types.StringType,
 								},
 								"idle_timeout": schema.Int64Attribute{
 									MarkdownDescription: "Time an idle connection may stay open before the server closes it (sets the MySQL wait_timeout session variable)",
@@ -2744,10 +4750,6 @@ var generatedDataSources = []dataSourceDescriptor{
 									MarkdownDescription: "Additional connection options",
 									Computed:            true,
 								},
-								"path": schema.StringAttribute{
-									MarkdownDescription: "Where to store the data in the server's filesystem",
-									Computed:            true,
-								},
 								"pool_max_connections": schema.Int64Attribute{
 									MarkdownDescription: "Maximum number of connections to the store",
 									Computed:            true,
@@ -2778,6 +4780,10 @@ var generatedDataSources = []dataSourceDescriptor{
 								},
 								"profile": schema.StringAttribute{
 									MarkdownDescription: "Used when retrieving credentials from a shared credentials file. If specified, the server will use the access key ID, secret access key, and session token (if available) associated with the given profile",
+									Computed:            true,
+								},
+								"protocol": schema.StringAttribute{
+									MarkdownDescription: "FoundationDB protocol version to speak. Negotiate accepts every supported version; a fixed version refuses clusters running any other",
 									Computed:            true,
 								},
 								"protocol_version": schema.StringAttribute{
@@ -2853,6 +4859,33 @@ var generatedDataSources = []dataSourceDescriptor{
 										},
 										"url": schema.StringAttribute{
 											MarkdownDescription: "Endpoint URL",
+											Computed:            true,
+										},
+									},
+								},
+								"response_timeout": schema.Int64Attribute{
+									MarkdownDescription: "Maximum time to wait for the database server to start answering a request before the connection is closed and the request fails. When unset, requests wait indefinitely.",
+									Computed:            true,
+								},
+								"secret": schema.SingleNestedAttribute{
+									MarkdownDescription: "Cluster secret, as 32 hexadecimal digits. Required for cluster discovery and for connections without TLS. When set, each request is sent directly to the shard that owns its key",
+									Computed:            true,
+									Attributes: map[string]schema.Attribute{
+										"type": schema.StringAttribute{
+											MarkdownDescription: "Variant discriminator.",
+											Computed:            true,
+										},
+										"file_path": schema.StringAttribute{
+											MarkdownDescription: "File path to read the secret from",
+											Computed:            true,
+										},
+										"secret": schema.StringAttribute{
+											MarkdownDescription: "Password or secret value",
+											Computed:            true,
+											Sensitive:           true,
+										},
+										"variable_name": schema.StringAttribute{
+											MarkdownDescription: "Environment variable name to read the secret from",
 											Computed:            true,
 										},
 									},
@@ -2934,13 +4967,253 @@ var generatedDataSources = []dataSourceDescriptor{
 										},
 									},
 								},
+								"shard_connections": schema.Int64Attribute{
+									MarkdownDescription: "Number of connections per server shard when the cluster secret is set",
+									Computed:            true,
+								},
 								"storage_account": schema.StringAttribute{
 									MarkdownDescription: "The Azure Storage Account where blobs (e-mail messages, Sieve scripts, etc.) will be stored",
+									Computed:            true,
+								},
+								"stream_mode": schema.StringAttribute{
+									MarkdownDescription: "Which servers carry cluster events when this store is the cluster coordinator",
 									Computed:            true,
 								},
 								"timeout": schema.Int64Attribute{
 									MarkdownDescription: "Request timeout for S3 operations",
 									Computed:            true,
+								},
+								"tls": schema.SingleNestedAttribute{
+									MarkdownDescription: "How connections to Stalwart Keep are protected and authenticated",
+									Computed:            true,
+									Attributes: map[string]schema.Attribute{
+										"type": schema.StringAttribute{
+											MarkdownDescription: "Variant discriminator.",
+											Computed:            true,
+										},
+										"ca_certificate": schema.SingleNestedAttribute{
+											MarkdownDescription: "Trusted CA certificates in PEM format. When empty, the last certificate of the client chain is the trusted certificate",
+											Computed:            true,
+											Attributes: map[string]schema.Attribute{
+												"type": schema.StringAttribute{
+													MarkdownDescription: "Variant discriminator.",
+													Computed:            true,
+												},
+												"file_path": schema.StringAttribute{
+													MarkdownDescription: "File path to read the secret from",
+													Computed:            true,
+												},
+												"value": schema.StringAttribute{
+													MarkdownDescription: "Text value",
+													Computed:            true,
+												},
+												"variable_name": schema.StringAttribute{
+													MarkdownDescription: "Environment variable name to read the secret from",
+													Computed:            true,
+												},
+											},
+										},
+										"ca_path": schema.StringAttribute{
+											MarkdownDescription: "Path of the cluster CA certificate file",
+											Computed:            true,
+										},
+										"cert_path": schema.StringAttribute{
+											MarkdownDescription: "Path of this node's certificate chain file",
+											Computed:            true,
+										},
+										"certificate": schema.SingleNestedAttribute{
+											MarkdownDescription: "Client certificate chain in PEM format, leaf certificate first. Certificates read from a file are reloaded when the file changes",
+											Computed:            true,
+											Attributes: map[string]schema.Attribute{
+												"type": schema.StringAttribute{
+													MarkdownDescription: "Variant discriminator.",
+													Computed:            true,
+												},
+												"file_path": schema.StringAttribute{
+													MarkdownDescription: "File path to read the secret from",
+													Computed:            true,
+												},
+												"value": schema.StringAttribute{
+													MarkdownDescription: "Text value",
+													Computed:            true,
+												},
+												"variable_name": schema.StringAttribute{
+													MarkdownDescription: "Environment variable name to read the secret from",
+													Computed:            true,
+												},
+											},
+										},
+										"disable_plaintext_connection": schema.BoolAttribute{
+											MarkdownDescription: "Refuse coordinators and servers that do not use TLS",
+											Computed:            true,
+										},
+										"key_path": schema.StringAttribute{
+											MarkdownDescription: "Path of this node's private key file, in PEM or DER format",
+											Computed:            true,
+										},
+										"private_key": schema.SingleNestedAttribute{
+											MarkdownDescription: "Client private key in PEM format (PKCS#8, optionally encrypted). Keys read from a file are reloaded when the file changes",
+											Computed:            true,
+											Attributes: map[string]schema.Attribute{
+												"type": schema.StringAttribute{
+													MarkdownDescription: "Variant discriminator.",
+													Computed:            true,
+												},
+												"file_path": schema.StringAttribute{
+													MarkdownDescription: "File path to read the secret from",
+													Computed:            true,
+												},
+												"secret": schema.StringAttribute{
+													MarkdownDescription: "Password or secret value",
+													Computed:            true,
+													Sensitive:           true,
+												},
+												"variable_name": schema.StringAttribute{
+													MarkdownDescription: "Environment variable name to read the secret from",
+													Computed:            true,
+												},
+											},
+										},
+										"private_key_password": schema.SingleNestedAttribute{
+											MarkdownDescription: "Passphrase of an encrypted private key",
+											Computed:            true,
+											Attributes: map[string]schema.Attribute{
+												"type": schema.StringAttribute{
+													MarkdownDescription: "Variant discriminator.",
+													Computed:            true,
+												},
+												"file_path": schema.StringAttribute{
+													MarkdownDescription: "File path to read the secret from",
+													Computed:            true,
+												},
+												"secret": schema.StringAttribute{
+													MarkdownDescription: "Password or secret value",
+													Computed:            true,
+													Sensitive:           true,
+												},
+												"variable_name": schema.StringAttribute{
+													MarkdownDescription: "Environment variable name to read the secret from",
+													Computed:            true,
+												},
+											},
+										},
+										"server_keys_path": schema.StringAttribute{
+											MarkdownDescription: "Path of the PEM file listing the public keys of the Stalwart Keep servers to accept",
+											Computed:            true,
+										},
+										"server_name": schema.StringAttribute{
+											MarkdownDescription: "Name the server certificates must carry. Leave empty to use the host of each server",
+											Computed:            true,
+										},
+										"verify_peers": schema.SetAttribute{
+											MarkdownDescription: "Peer verification rules in FoundationDB tls_verify_peers syntax; a peer is accepted when any rule matches. When empty, Check.Valid=1",
+											Computed:            true,
+											ElementType:         types.StringType,
+										},
+									},
+								},
+								"tls_settings": schema.SingleNestedAttribute{
+									MarkdownDescription: "Trusted certificate authorities, revocation lists and client certificate used when TLS is enabled",
+									Computed:            true,
+									Attributes: map[string]schema.Attribute{
+										"type": schema.StringAttribute{
+											MarkdownDescription: "Variant discriminator.",
+											Computed:            true,
+										},
+										"ca_certificates": schema.SingleNestedAttribute{
+											MarkdownDescription: "Trusted certificate authorities in PEM format. When set, they replace the system trust store",
+											Computed:            true,
+											Attributes: map[string]schema.Attribute{
+												"type": schema.StringAttribute{
+													MarkdownDescription: "Variant discriminator.",
+													Computed:            true,
+												},
+												"file_path": schema.StringAttribute{
+													MarkdownDescription: "File path to read the secret from",
+													Computed:            true,
+												},
+												"value": schema.StringAttribute{
+													MarkdownDescription: "Text value",
+													Computed:            true,
+												},
+												"variable_name": schema.StringAttribute{
+													MarkdownDescription: "Environment variable name to read the secret from",
+													Computed:            true,
+												},
+											},
+										},
+										"certificate": schema.SingleNestedAttribute{
+											MarkdownDescription: "Client certificate chain in PEM format, leaf certificate first, presented to the remote server",
+											Computed:            true,
+											Attributes: map[string]schema.Attribute{
+												"type": schema.StringAttribute{
+													MarkdownDescription: "Variant discriminator.",
+													Computed:            true,
+												},
+												"file_path": schema.StringAttribute{
+													MarkdownDescription: "File path to read the secret from",
+													Computed:            true,
+												},
+												"value": schema.StringAttribute{
+													MarkdownDescription: "Text value",
+													Computed:            true,
+												},
+												"variable_name": schema.StringAttribute{
+													MarkdownDescription: "Environment variable name to read the secret from",
+													Computed:            true,
+												},
+											},
+										},
+										"private_key": schema.SingleNestedAttribute{
+											MarkdownDescription: "Private key of the client certificate in PEM format",
+											Computed:            true,
+											Attributes: map[string]schema.Attribute{
+												"type": schema.StringAttribute{
+													MarkdownDescription: "Variant discriminator.",
+													Computed:            true,
+												},
+												"file_path": schema.StringAttribute{
+													MarkdownDescription: "File path to read the secret from",
+													Computed:            true,
+												},
+												"secret": schema.StringAttribute{
+													MarkdownDescription: "Password or secret value",
+													Computed:            true,
+													Sensitive:           true,
+												},
+												"variable_name": schema.StringAttribute{
+													MarkdownDescription: "Environment variable name to read the secret from",
+													Computed:            true,
+												},
+											},
+										},
+										"revocation_lists": schema.SingleNestedAttribute{
+											MarkdownDescription: "Certificate revocation lists in PEM format, checked against the trusted certificate authorities. Certificates issued by an authority without a matching list are accepted",
+											Computed:            true,
+											Attributes: map[string]schema.Attribute{
+												"type": schema.StringAttribute{
+													MarkdownDescription: "Variant discriminator.",
+													Computed:            true,
+												},
+												"file_path": schema.StringAttribute{
+													MarkdownDescription: "File path to read the secret from",
+													Computed:            true,
+												},
+												"value": schema.StringAttribute{
+													MarkdownDescription: "Text value",
+													Computed:            true,
+												},
+												"variable_name": schema.StringAttribute{
+													MarkdownDescription: "Environment variable name to read the secret from",
+													Computed:            true,
+												},
+											},
+										},
+										"verify_hostname": schema.BoolAttribute{
+											MarkdownDescription: "Whether the server certificate must be valid for the hostname. When disabled, the certificate only needs to chain to a trusted certificate authority",
+											Computed:            true,
+										},
+									},
 								},
 								"transaction_retry_delay": schema.Int64Attribute{
 									MarkdownDescription: "Transaction maximum retry delay",
@@ -3008,7 +5281,7 @@ var generatedDataSources = []dataSourceDescriptor{
 					},
 				},
 				"default_display_name": schema.StringAttribute{
-					MarkdownDescription: "Specifies the default display name for a calendar when it is created",
+					MarkdownDescription: "Specifies the display name of the default calendar created for a new account; {account} is replaced with the account name",
 					Computed:            true,
 				},
 				"default_href_name": schema.StringAttribute{
@@ -3057,6 +5330,10 @@ var generatedDataSources = []dataSourceDescriptor{
 				},
 				"max_recurrence_expansions": schema.Int64Attribute{
 					MarkdownDescription: "Specifies the maximum number of instances that can be generated from a recurring iCalendar event",
+					Computed:            true,
+				},
+				"share_free_busy": schema.BoolAttribute{
+					MarkdownDescription: "Lets every account see the free/busy time of the other accounts in its tenant, or of every account on the server when tenants are not used, without a share; event details still require a share",
 					Computed:            true,
 				},
 			},
@@ -3146,6 +5423,55 @@ var generatedDataSources = []dataSourceDescriptor{
 				"max_recipients": schema.Int64Attribute{
 					MarkdownDescription: "Sets the maximum number of recipients for outbound iTIP messages.",
 					Computed:            true,
+				},
+			},
+		},
+	},
+	{
+		Name:      "calendar_settings",
+		JMAPType:  "x:CalendarSettings",
+		Singleton: true,
+		Schema: schema.Schema{
+			MarkdownDescription: "Calendar preferences of an account, such as the working hours published in free/busy answers and as the CalDAV calendar availability. This singleton object always exists: creating the resource adopts the current server settings and destroying it only removes the resource from state.",
+			Attributes: map[string]schema.Attribute{
+				"id": schema.StringAttribute{
+					MarkdownDescription: "Always `singleton`.",
+					Computed:            true,
+				},
+				"working_hours": schema.SingleNestedAttribute{
+					MarkdownDescription: "Weekly working hours; time outside them is shown as unavailable in free/busy answers",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"enable": schema.BoolAttribute{
+							MarkdownDescription: "Whether the time outside the working hours is shown as unavailable",
+							Computed:            true,
+						},
+						"slots": schema.ListNestedAttribute{
+							MarkdownDescription: "Recurring weekly working intervals; split days are two entries",
+							Computed:            true,
+							NestedObject: schema.NestedAttributeObject{
+								Attributes: map[string]schema.Attribute{
+									"days": schema.SetAttribute{
+										MarkdownDescription: "Days of the week the interval applies to",
+										Computed:            true,
+										ElementType:         types.StringType,
+									},
+									"end": schema.StringAttribute{
+										MarkdownDescription: "End of the interval; 24:00 is the end of the day",
+										Computed:            true,
+									},
+									"start": schema.StringAttribute{
+										MarkdownDescription: "Start of the interval",
+										Computed:            true,
+									},
+								},
+							},
+						},
+						"time_zone": schema.StringAttribute{
+							MarkdownDescription: "Time zone of the hours below. When empty, the account time zone is used.",
+							Computed:            true,
+						},
+					},
 				},
 			},
 		},
@@ -3372,6 +5698,10 @@ var generatedDataSources = []dataSourceDescriptor{
 					MarkdownDescription: "Allow invalid TLS certificates when connecting to the Kafka brokers",
 					Computed:            true,
 				},
+				"attempt_timeout": schema.Int64Attribute{
+					MarkdownDescription: "Maximum time to wait for the reply to one attempt of a request",
+					Computed:            true,
+				},
 				"auth_secret": schema.SingleNestedAttribute{
 					MarkdownDescription: "Password to connect to the store",
 					Computed:            true,
@@ -3403,12 +5733,20 @@ var generatedDataSources = []dataSourceDescriptor{
 					MarkdownDescription: "By default, Client dispatches op's to the Client onto the channel with capacity of 2048. This option enables overriding it",
 					Computed:            true,
 				},
+				"cluster_discovery": schema.BoolAttribute{
+					MarkdownDescription: "Learn the members of a Stalwart Keep cluster from the servers listed and place each key on the member that owns it. Requires the cluster secret",
+					Computed:            true,
+				},
 				"config": schema.StringAttribute{
 					MarkdownDescription: "Zenoh configuration string",
 					Computed:            true,
 				},
 				"connect_timeout": schema.Int64Attribute{
 					MarkdownDescription: "Timeout for establishing a connection to the server",
+					Computed:            true,
+				},
+				"connections": schema.Int64Attribute{
+					MarkdownDescription: "Number of connections per server when no cluster secret is set",
 					Computed:            true,
 				},
 				"credentials": schema.SingleNestedAttribute{
@@ -3433,6 +5771,10 @@ var generatedDataSources = []dataSourceDescriptor{
 							Computed:            true,
 						},
 					},
+				},
+				"deadline": schema.Int64Attribute{
+					MarkdownDescription: "Maximum time a request may take over all its attempts. Must not be shorter than the attempt timeout",
+					Computed:            true,
 				},
 				"group_id": schema.StringAttribute{
 					MarkdownDescription: "Consumer group ID prefix. Each node joins its own consumer group, named after this prefix followed by a dash and the node ID, so that every node receives every notification",
@@ -3503,6 +5845,29 @@ var generatedDataSources = []dataSourceDescriptor{
 					MarkdownDescription: "Timeout for requests to the server",
 					Computed:            true,
 				},
+				"secret": schema.SingleNestedAttribute{
+					MarkdownDescription: "Cluster secret, as 32 hexadecimal digits. Required for cluster discovery and for connections without TLS. When set, each request is sent directly to the shard that owns its key",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"type": schema.StringAttribute{
+							MarkdownDescription: "Variant discriminator.",
+							Computed:            true,
+						},
+						"file_path": schema.StringAttribute{
+							MarkdownDescription: "File path to read the secret from",
+							Computed:            true,
+						},
+						"secret": schema.StringAttribute{
+							MarkdownDescription: "Password or secret value",
+							Computed:            true,
+							Sensitive:           true,
+						},
+						"variable_name": schema.StringAttribute{
+							MarkdownDescription: "Environment variable name to read the secret from",
+							Computed:            true,
+						},
+					},
+				},
 				"sentinel_secret": schema.SingleNestedAttribute{
 					MarkdownDescription: "Password to connect to the Sentinel nodes",
 					Computed:            true,
@@ -3538,9 +5903,47 @@ var generatedDataSources = []dataSourceDescriptor{
 					MarkdownDescription: "Timeout for session",
 					Computed:            true,
 				},
+				"shard_connections": schema.Int64Attribute{
+					MarkdownDescription: "Number of connections per server shard when the cluster secret is set",
+					Computed:            true,
+				},
+				"stream_mode": schema.StringAttribute{
+					MarkdownDescription: "Which servers carry cluster events when this store is the cluster coordinator",
+					Computed:            true,
+				},
 				"subscription_capacity": schema.Int64Attribute{
 					MarkdownDescription: "Sets the capacity for Subscribers. Exceeding it will trigger slow consumer error callback and drop messages.",
 					Computed:            true,
+				},
+				"tls": schema.SingleNestedAttribute{
+					MarkdownDescription: "How connections to Stalwart Keep are protected and authenticated",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"type": schema.StringAttribute{
+							MarkdownDescription: "Variant discriminator.",
+							Computed:            true,
+						},
+						"ca_path": schema.StringAttribute{
+							MarkdownDescription: "Path of the cluster CA certificate file",
+							Computed:            true,
+						},
+						"cert_path": schema.StringAttribute{
+							MarkdownDescription: "Path of this node's certificate chain file",
+							Computed:            true,
+						},
+						"key_path": schema.StringAttribute{
+							MarkdownDescription: "Path of this node's private key file, in PEM or DER format",
+							Computed:            true,
+						},
+						"server_keys_path": schema.StringAttribute{
+							MarkdownDescription: "Path of the PEM file listing the public keys of the Stalwart Keep servers to accept",
+							Computed:            true,
+						},
+						"server_name": schema.StringAttribute{
+							MarkdownDescription: "Name the server certificates must carry. Leave empty to use the host of each server",
+							Computed:            true,
+						},
+					},
 				},
 				"url": schema.StringAttribute{
 					MarkdownDescription: "URL of the Redis server",
@@ -3573,8 +5976,186 @@ var generatedDataSources = []dataSourceDescriptor{
 					MarkdownDescription: "How long to keep deleted accounts in the archive before they are permanently deleted. If null, deleted accounts will be permanently deleted immediately. Requires an Enterprise license.",
 					Computed:            true,
 				},
-				"archive_deleted_items_for": schema.Int64Attribute{
-					MarkdownDescription: "How long to keep deleted items in the archive before they are permanently deleted. If null, deleted items will not be archived and will be permanently deleted immediately. Requires an Enterprise license.",
+				"archive_deleted_contacts_for": schema.Int64Attribute{
+					MarkdownDescription: "How long to keep deleted contact cards in the archive before they are permanently deleted. If null, deleted contact cards will not be archived and will be permanently deleted immediately. Requires an Enterprise license.",
+					Computed:            true,
+				},
+				"archive_deleted_emails_for": schema.Int64Attribute{
+					MarkdownDescription: "How long to keep deleted email messages in the archive before they are permanently deleted. If null, deleted messages will not be archived and will be permanently deleted immediately. Requires an Enterprise license.",
+					Computed:            true,
+				},
+				"archive_deleted_events_for": schema.Int64Attribute{
+					MarkdownDescription: "How long to keep deleted calendar events in the archive before they are permanently deleted. If null, deleted events will not be archived and will be permanently deleted immediately. Requires an Enterprise license.",
+					Computed:            true,
+				},
+				"archive_deleted_files_for": schema.Int64Attribute{
+					MarkdownDescription: "How long to keep deleted files in the archive before they are permanently deleted. If null, deleted files will not be archived and will be permanently deleted immediately. Requires an Enterprise license.",
+					Computed:            true,
+				},
+				"archive_deleted_scripts_for": schema.Int64Attribute{
+					MarkdownDescription: "How long to keep deleted Sieve scripts in the archive before they are permanently deleted. If null, deleted Sieve scripts will not be archived and will be permanently deleted immediately. Requires an Enterprise license.",
+					Computed:            true,
+				},
+				"backup_compression": schema.StringAttribute{
+					MarkdownDescription: "Compression applied to backup files",
+					Computed:            true,
+				},
+				"backup_encryption_key": schema.StringAttribute{
+					MarkdownDescription: "Key used to encrypt backup files. If empty, backups are not encrypted.",
+					Computed:            true,
+				},
+				"backup_schedule": schema.SingleNestedAttribute{
+					MarkdownDescription: "When to back up the data store. Ignored when backups are disabled.",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"type": schema.StringAttribute{
+							MarkdownDescription: "Variant discriminator.",
+							Computed:            true,
+						},
+						"day": schema.Int64Attribute{
+							MarkdownDescription: "Day",
+							Computed:            true,
+						},
+						"hour": schema.Int64Attribute{
+							MarkdownDescription: "Hour",
+							Computed:            true,
+						},
+						"minute": schema.Int64Attribute{
+							MarkdownDescription: "Minute",
+							Computed:            true,
+						},
+					},
+				},
+				"backup_target": schema.SingleNestedAttribute{
+					MarkdownDescription: "Where data store backups are written. Backups are supported for RocksDB and SQLite data stores only.",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"type": schema.StringAttribute{
+							MarkdownDescription: "Variant discriminator.",
+							Computed:            true,
+						},
+						"access_key_id": schema.SingleNestedAttribute{
+							MarkdownDescription: "Access key ID that identifies the S3 account",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"value": schema.StringAttribute{
+									MarkdownDescription: "Value",
+									Computed:            true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+						"allow_invalid_certs": schema.BoolAttribute{
+							MarkdownDescription: "Allow invalid TLS certificates when connecting to the S3 service",
+							Computed:            true,
+						},
+						"bucket": schema.StringAttribute{
+							MarkdownDescription: "The S3 bucket where blobs (e-mail messages, Sieve scripts, etc.) will be stored",
+							Computed:            true,
+						},
+						"key_prefix": schema.StringAttribute{
+							MarkdownDescription: "A prefix that will be added to the keys of all objects stored in the blob store",
+							Computed:            true,
+						},
+						"max_retries": schema.Int64Attribute{
+							MarkdownDescription: "The maximum number of times to retry failed requests. Set to 0 to disable retries",
+							Computed:            true,
+						},
+						"path": schema.StringAttribute{
+							MarkdownDescription: "Directory where backups are written; it should be on a different disk from the data store",
+							Computed:            true,
+						},
+						"profile": schema.StringAttribute{
+							MarkdownDescription: "Used when retrieving credentials from a shared credentials file. If specified, the server will use the access key ID, secret access key, and session token (if available) associated with the given profile",
+							Computed:            true,
+						},
+						"region": schema.SingleNestedAttribute{
+							MarkdownDescription: "The S3 region where the bucket resides",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"region": schema.StringAttribute{
+									MarkdownDescription: "Region name",
+									Computed:            true,
+								},
+								"url": schema.StringAttribute{
+									MarkdownDescription: "Endpoint URL",
+									Computed:            true,
+								},
+							},
+						},
+						"secret_key": schema.SingleNestedAttribute{
+							MarkdownDescription: "The secret access key for the S3 account",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"secret": schema.StringAttribute{
+									MarkdownDescription: "Password or secret value",
+									Computed:            true,
+									Sensitive:           true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+						"session_token": schema.SingleNestedAttribute{
+							MarkdownDescription: "Session token for temporary credentials, sent as the x-amz-security-token header",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"secret": schema.StringAttribute{
+									MarkdownDescription: "Password or secret value",
+									Computed:            true,
+									Sensitive:           true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+						"timeout": schema.Int64Attribute{
+							MarkdownDescription: "Request timeout for S3 operations",
+							Computed:            true,
+						},
+						"verify_after_write": schema.BoolAttribute{
+							MarkdownDescription: "After each successful write, verify the object is readable on the backend. Defends against the rare case where an S3-compatible backend returns success but does not actually persist the data. Adds one extra request per write.",
+							Computed:            true,
+						},
+					},
+				},
+				"backup_verify": schema.StringAttribute{
+					MarkdownDescription: "How to verify each backup after it is written. For S3 destinations, the backup is first written and verified in a temporary directory next to the data store.",
 					Computed:            true,
 				},
 				"blob_cleanup_schedule": schema.SingleNestedAttribute{
@@ -3758,9 +6339,32 @@ var generatedDataSources = []dataSourceDescriptor{
 					MarkdownDescription: "Total amount of memory shared by the block caches of every column family, used to cache data blocks, indexes and bloom filters read from disk. When unset, one eighth of the memory available to the server (the lower of physical memory and the container memory limit), between 256 MiB and 8 GiB; on hosts with less than 1 GiB, a quarter of the memory; 256 MiB when the memory cannot be determined",
 					Computed:            true,
 				},
-				"cluster_file": schema.StringAttribute{
-					MarkdownDescription: "Path to the cluster file for the FoundationDB cluster",
+				"cluster": schema.SingleNestedAttribute{
+					MarkdownDescription: "How the FoundationDB cluster is located: from a cluster file or from coordinators entered manually",
 					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"type": schema.StringAttribute{
+							MarkdownDescription: "Variant discriminator.",
+							Computed:            true,
+						},
+						"coordinators": schema.SetAttribute{
+							MarkdownDescription: "Coordinators as ip:port or hostname:port, with a ':tls' suffix for coordinators that require TLS",
+							Computed:            true,
+							ElementType:         types.StringType,
+						},
+						"description": schema.StringAttribute{
+							MarkdownDescription: "Cluster description, the part of the connection string before ':' (letters, digits and underscores)",
+							Computed:            true,
+						},
+						"id": schema.StringAttribute{
+							MarkdownDescription: "Cluster ID, the part of the connection string between ':' and '@' (letters and digits)",
+							Computed:            true,
+						},
+						"path": schema.StringAttribute{
+							MarkdownDescription: "Path to the cluster file. When empty, the platform default (/etc/foundationdb/fdb.cluster on Linux, /usr/local/etc/foundationdb/fdb.cluster on macOS and FreeBSD, C:\\ProgramData\\foundationdb\\fdb.cluster on Windows)",
+							Computed:            true,
+						},
+					},
 				},
 				"connect_timeout": schema.Int64Attribute{
 					MarkdownDescription: "Maximum time to wait for a connection to the database server to be established",
@@ -3818,6 +6422,10 @@ var generatedDataSources = []dataSourceDescriptor{
 					MarkdownDescription: "Port of the database server",
 					Computed:            true,
 				},
+				"protocol": schema.StringAttribute{
+					MarkdownDescription: "FoundationDB protocol version to speak. Negotiate accepts every supported version; a fixed version refuses clusters running any other",
+					Computed:            true,
+				},
 				"read_replicas": schema.ListNestedAttribute{
 					MarkdownDescription: "List of read replicas for the store Requires an Enterprise license.",
 					Computed:            true,
@@ -3866,6 +6474,222 @@ var generatedDataSources = []dataSourceDescriptor{
 								MarkdownDescription: "Port of the database server",
 								Computed:            true,
 							},
+						},
+					},
+				},
+				"response_timeout": schema.Int64Attribute{
+					MarkdownDescription: "Maximum time to wait for the database server to start answering a request before the connection is closed and the request fails. When unset, requests wait indefinitely.",
+					Computed:            true,
+				},
+				"tls": schema.SingleNestedAttribute{
+					MarkdownDescription: "TLS certificates and policy used for coordinators and servers with a ':tls' address",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"type": schema.StringAttribute{
+							MarkdownDescription: "Variant discriminator.",
+							Computed:            true,
+						},
+						"ca_certificate": schema.SingleNestedAttribute{
+							MarkdownDescription: "Trusted CA certificates in PEM format. When empty, the last certificate of the client chain is the trusted certificate",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"value": schema.StringAttribute{
+									MarkdownDescription: "Text value",
+									Computed:            true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+						"certificate": schema.SingleNestedAttribute{
+							MarkdownDescription: "Client certificate chain in PEM format, leaf certificate first. Certificates read from a file are reloaded when the file changes",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"value": schema.StringAttribute{
+									MarkdownDescription: "Text value",
+									Computed:            true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+						"disable_plaintext_connection": schema.BoolAttribute{
+							MarkdownDescription: "Refuse coordinators and servers that do not use TLS",
+							Computed:            true,
+						},
+						"private_key": schema.SingleNestedAttribute{
+							MarkdownDescription: "Client private key in PEM format (PKCS#8, optionally encrypted). Keys read from a file are reloaded when the file changes",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"secret": schema.StringAttribute{
+									MarkdownDescription: "Password or secret value",
+									Computed:            true,
+									Sensitive:           true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+						"private_key_password": schema.SingleNestedAttribute{
+							MarkdownDescription: "Passphrase of an encrypted private key",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"secret": schema.StringAttribute{
+									MarkdownDescription: "Password or secret value",
+									Computed:            true,
+									Sensitive:           true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+						"verify_peers": schema.SetAttribute{
+							MarkdownDescription: "Peer verification rules in FoundationDB tls_verify_peers syntax; a peer is accepted when any rule matches. When empty, Check.Valid=1",
+							Computed:            true,
+							ElementType:         types.StringType,
+						},
+					},
+				},
+				"tls_settings": schema.SingleNestedAttribute{
+					MarkdownDescription: "Trusted certificate authorities, revocation lists and client certificate used when TLS is enabled",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"type": schema.StringAttribute{
+							MarkdownDescription: "Variant discriminator.",
+							Computed:            true,
+						},
+						"ca_certificates": schema.SingleNestedAttribute{
+							MarkdownDescription: "Trusted certificate authorities in PEM format. When set, they replace the system trust store",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"value": schema.StringAttribute{
+									MarkdownDescription: "Text value",
+									Computed:            true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+						"certificate": schema.SingleNestedAttribute{
+							MarkdownDescription: "Client certificate chain in PEM format, leaf certificate first, presented to the remote server",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"value": schema.StringAttribute{
+									MarkdownDescription: "Text value",
+									Computed:            true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+						"private_key": schema.SingleNestedAttribute{
+							MarkdownDescription: "Private key of the client certificate in PEM format",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"secret": schema.StringAttribute{
+									MarkdownDescription: "Password or secret value",
+									Computed:            true,
+									Sensitive:           true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+						"revocation_lists": schema.SingleNestedAttribute{
+							MarkdownDescription: "Certificate revocation lists in PEM format, checked against the trusted certificate authorities. Certificates issued by an authority without a matching list are accepted",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"value": schema.StringAttribute{
+									MarkdownDescription: "Text value",
+									Computed:            true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+						"verify_hostname": schema.BoolAttribute{
+							MarkdownDescription: "Whether the server certificate must be valid for the hostname. When disabled, the certificate only needs to chain to a trusted certificate authority",
+							Computed:            true,
 						},
 					},
 				},
@@ -4031,6 +6855,109 @@ var generatedDataSources = []dataSourceDescriptor{
 				"timeout": schema.Int64Attribute{
 					MarkdownDescription: "Timeout for establishing a connection to the LDAP server and for each LDAP operation",
 					Computed:            true,
+				},
+				"tls_settings": schema.SingleNestedAttribute{
+					MarkdownDescription: "Trusted certificate authorities, revocation lists and client certificate used when TLS is enabled",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"type": schema.StringAttribute{
+							MarkdownDescription: "Variant discriminator.",
+							Computed:            true,
+						},
+						"ca_certificates": schema.SingleNestedAttribute{
+							MarkdownDescription: "Trusted certificate authorities in PEM format. When set, they replace the system trust store",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"value": schema.StringAttribute{
+									MarkdownDescription: "Text value",
+									Computed:            true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+						"certificate": schema.SingleNestedAttribute{
+							MarkdownDescription: "Client certificate chain in PEM format, leaf certificate first, presented to the remote server",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"value": schema.StringAttribute{
+									MarkdownDescription: "Text value",
+									Computed:            true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+						"private_key": schema.SingleNestedAttribute{
+							MarkdownDescription: "Private key of the client certificate in PEM format",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"secret": schema.StringAttribute{
+									MarkdownDescription: "Password or secret value",
+									Computed:            true,
+									Sensitive:           true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+						"revocation_lists": schema.SingleNestedAttribute{
+							MarkdownDescription: "Certificate revocation lists in PEM format, checked against the trusted certificate authorities. Certificates issued by an authority without a matching list are accepted",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"value": schema.StringAttribute{
+									MarkdownDescription: "Text value",
+									Computed:            true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+						"verify_hostname": schema.BoolAttribute{
+							MarkdownDescription: "Whether the server certificate must be valid for the hostname. When disabled, the certificate only needs to chain to a trusted certificate authority",
+							Computed:            true,
+						},
+					},
 				},
 				"url": schema.StringAttribute{
 					MarkdownDescription: "URL of the LDAP server",
@@ -4269,7 +7196,7 @@ var generatedDataSources = []dataSourceDescriptor{
 							Computed:            true,
 						},
 						"path": schema.StringAttribute{
-							MarkdownDescription: "Path to the SQLite data directory",
+							MarkdownDescription: "Path to the SQLite database file, created if missing. When a directory is given, the database is stored in it as stalwart.db",
 							Computed:            true,
 						},
 						"pool_max_connections": schema.Int64Attribute{
@@ -4340,6 +7267,113 @@ var generatedDataSources = []dataSourceDescriptor{
 										MarkdownDescription: "Port of the database server",
 										Computed:            true,
 									},
+								},
+							},
+						},
+						"response_timeout": schema.Int64Attribute{
+							MarkdownDescription: "Maximum time to wait for the database server to start answering a request before the connection is closed and the request fails. When unset, requests wait indefinitely.",
+							Computed:            true,
+						},
+						"tls_settings": schema.SingleNestedAttribute{
+							MarkdownDescription: "Trusted certificate authorities, revocation lists and client certificate used when TLS is enabled",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"ca_certificates": schema.SingleNestedAttribute{
+									MarkdownDescription: "Trusted certificate authorities in PEM format. When set, they replace the system trust store",
+									Computed:            true,
+									Attributes: map[string]schema.Attribute{
+										"type": schema.StringAttribute{
+											MarkdownDescription: "Variant discriminator.",
+											Computed:            true,
+										},
+										"file_path": schema.StringAttribute{
+											MarkdownDescription: "File path to read the secret from",
+											Computed:            true,
+										},
+										"value": schema.StringAttribute{
+											MarkdownDescription: "Text value",
+											Computed:            true,
+										},
+										"variable_name": schema.StringAttribute{
+											MarkdownDescription: "Environment variable name to read the secret from",
+											Computed:            true,
+										},
+									},
+								},
+								"certificate": schema.SingleNestedAttribute{
+									MarkdownDescription: "Client certificate chain in PEM format, leaf certificate first, presented to the remote server",
+									Computed:            true,
+									Attributes: map[string]schema.Attribute{
+										"type": schema.StringAttribute{
+											MarkdownDescription: "Variant discriminator.",
+											Computed:            true,
+										},
+										"file_path": schema.StringAttribute{
+											MarkdownDescription: "File path to read the secret from",
+											Computed:            true,
+										},
+										"value": schema.StringAttribute{
+											MarkdownDescription: "Text value",
+											Computed:            true,
+										},
+										"variable_name": schema.StringAttribute{
+											MarkdownDescription: "Environment variable name to read the secret from",
+											Computed:            true,
+										},
+									},
+								},
+								"private_key": schema.SingleNestedAttribute{
+									MarkdownDescription: "Private key of the client certificate in PEM format",
+									Computed:            true,
+									Attributes: map[string]schema.Attribute{
+										"type": schema.StringAttribute{
+											MarkdownDescription: "Variant discriminator.",
+											Computed:            true,
+										},
+										"file_path": schema.StringAttribute{
+											MarkdownDescription: "File path to read the secret from",
+											Computed:            true,
+										},
+										"secret": schema.StringAttribute{
+											MarkdownDescription: "Password or secret value",
+											Computed:            true,
+											Sensitive:           true,
+										},
+										"variable_name": schema.StringAttribute{
+											MarkdownDescription: "Environment variable name to read the secret from",
+											Computed:            true,
+										},
+									},
+								},
+								"revocation_lists": schema.SingleNestedAttribute{
+									MarkdownDescription: "Certificate revocation lists in PEM format, checked against the trusted certificate authorities. Certificates issued by an authority without a matching list are accepted",
+									Computed:            true,
+									Attributes: map[string]schema.Attribute{
+										"type": schema.StringAttribute{
+											MarkdownDescription: "Variant discriminator.",
+											Computed:            true,
+										},
+										"file_path": schema.StringAttribute{
+											MarkdownDescription: "File path to read the secret from",
+											Computed:            true,
+										},
+										"value": schema.StringAttribute{
+											MarkdownDescription: "Text value",
+											Computed:            true,
+										},
+										"variable_name": schema.StringAttribute{
+											MarkdownDescription: "Environment variable name to read the secret from",
+											Computed:            true,
+										},
+									},
+								},
+								"verify_hostname": schema.BoolAttribute{
+									MarkdownDescription: "Whether the server certificate must be valid for the hostname. When disabled, the certificate only needs to chain to a trusted certificate authority",
+									Computed:            true,
 								},
 							},
 						},
@@ -9346,24 +12380,8 @@ var generatedDataSources = []dataSourceDescriptor{
 					MarkdownDescription: "Identifier of the object.",
 					Required:            true,
 				},
-				"api_key_id": schema.StringAttribute{
-					MarkdownDescription: "Netcup API key identifier",
-					Computed:            true,
-				},
-				"customer_number": schema.StringAttribute{
-					MarkdownDescription: "Netcup customer number",
-					Computed:            true,
-				},
-				"description": schema.StringAttribute{
-					MarkdownDescription: "Short description of this DNS server",
-					Computed:            true,
-				},
-				"member_tenant_id": schema.StringAttribute{
-					MarkdownDescription: "Identifier for the tenant this DNS server belongs to Requires an Enterprise license.",
-					Computed:            true,
-				},
-				"password": schema.SingleNestedAttribute{
-					MarkdownDescription: "Netcup API password",
+				"api_key": schema.SingleNestedAttribute{
+					MarkdownDescription: "Netcup API key used to authenticate with the netcup REST API",
 					Computed:            true,
 					Attributes: map[string]schema.Attribute{
 						"type": schema.StringAttribute{
@@ -9384,6 +12402,14 @@ var generatedDataSources = []dataSourceDescriptor{
 							Computed:            true,
 						},
 					},
+				},
+				"description": schema.StringAttribute{
+					MarkdownDescription: "Short description of this DNS server",
+					Computed:            true,
+				},
+				"member_tenant_id": schema.StringAttribute{
+					MarkdownDescription: "Identifier for the tenant this DNS server belongs to Requires an Enterprise license.",
+					Computed:            true,
 				},
 				"poll_interval": schema.Int64Attribute{
 					MarkdownDescription: "How often to check for DNS records to propagate",
@@ -11058,7 +14084,7 @@ var generatedDataSources = []dataSourceDescriptor{
 							Computed:            true,
 						},
 						"subject_alternative_names": schema.SetAttribute{
-							MarkdownDescription: "Additional hostnames to include in the certificate as Subject Alternative Names (SANs).\nEnter hostnames only (e.g. `mta-sts`, `autoconfig`), the domain is appended automatically.\nTo include the apex domain, enter it in full (e.g. `example.org`).\nLeave empty to request a wildcard certificate when possible, or to use the default SANs.",
+							MarkdownDescription: "Hostnames to include in the certificate as Subject Alternative Names (SANs), replacing the default names.\nEnter hostnames only (e.g. `mta-sts`, `autoconfig`), the domain is appended automatically.\nEntries containing a dot are used as written.\nTo include the apex domain, enter it in full (e.g. `example.org`).\nLeave empty to use the default names: the domain and a wildcard with DNS-01, otherwise the names Stalwart serves under the domain.",
 							Computed:            true,
 							ElementType:         types.StringType,
 						},
@@ -11101,6 +14127,10 @@ var generatedDataSources = []dataSourceDescriptor{
 							MarkdownDescription: "How often to rotate DKIM keys. Requires automatic DNS management to be enabled for the domain.",
 							Computed:            true,
 						},
+						"rsa_key_size": schema.StringAttribute{
+							MarkdownDescription: "Size of the RSA keys generated for the RSA signing algorithms. New sizes apply to keys created from then on, at the next rotation or when an RSA algorithm is added",
+							Computed:            true,
+						},
 						"selector_template": schema.StringAttribute{
 							MarkdownDescription: "Template for generating DKIM selectors during key rotation. Supported variables:\n- `{algorithm}`: signing algorithm in lowercase (`rsa`, `ed25519`, `mldsa44`)\n- `{hash}`: hash algorithm (`sha256`, or `none` for ML-DSA-44)\n- `{version}`: DKIM version number (`1`, `2`)\n- `{date-<fmt>}`: current UTC date formatted with strftime specifiers (e.g. `{date-%Y%m%d}`)\n- `{epoch}`: current UTC unix timestamp\n- `{random}`: random 8-character alphanumeric string",
 							Computed:            true,
@@ -11113,6 +14143,10 @@ var generatedDataSources = []dataSourceDescriptor{
 					Attributes: map[string]schema.Attribute{
 						"type": schema.StringAttribute{
 							MarkdownDescription: "Variant discriminator.",
+							Computed:            true,
+						},
+						"allow_subdomain_signing": schema.BoolAttribute{
+							MarkdownDescription: "Whether DKIM2 signatures made by a subdomain of this domain may make From addresses at this domain authentic. When disabled, this server does not DKIM2-sign messages from this domain with a subdomain, and the DKIM2 domain policy record is published with the strict flag when the dkim2Policy record type is selected. With manual DNS management, the policy record found in DNS decides instead",
 							Computed:            true,
 						},
 						"dns_server_id": schema.StringAttribute{
@@ -11361,7 +14395,7 @@ var generatedDataSources = []dataSourceDescriptor{
 					Computed:            true,
 				},
 				"max_masked_addresses": schema.Int64Attribute{
-					MarkdownDescription: "The default maximum number of masked email addresses a user can create Requires an Enterprise license.",
+					MarkdownDescription: "The default maximum number of masked email addresses a user can create",
 					Computed:            true,
 				},
 				"max_message_size": schema.Int64Attribute{
@@ -11621,6 +14655,44 @@ var generatedDataSources = []dataSourceDescriptor{
 					MarkdownDescription: "Identifiers of all objects of this type.",
 					Computed:            true,
 					ElementType:         types.StringType,
+				},
+			},
+		},
+	},
+	{
+		Name:      "exchange",
+		JMAPType:  "x:Exchange",
+		Singleton: true,
+		Schema: schema.Schema{
+			MarkdownDescription: "Configures the Exchange protocols: Exchange Web Services (EWS), Exchange ActiveSync (EAS), MAPI over HTTP and Exchange Autodiscover. This singleton object always exists: creating the resource adopts the current server settings and destroying it only removes the resource from state.",
+			Attributes: map[string]schema.Attribute{
+				"id": schema.StringAttribute{
+					MarkdownDescription: "Always `singleton`.",
+					Computed:            true,
+				},
+				"enable": schema.BoolAttribute{
+					MarkdownDescription: "Whether the Exchange protocol endpoints and Exchange Autodiscover are served",
+					Computed:            true,
+				},
+				"ews_version": schema.StringAttribute{
+					MarkdownDescription: "Exchange Web Services version advertised to clients in the server version information",
+					Computed:            true,
+				},
+				"max_devices": schema.Int64Attribute{
+					MarkdownDescription: "Maximum number of Exchange ActiveSync devices an account may register",
+					Computed:            true,
+				},
+				"max_heartbeat": schema.Int64Attribute{
+					MarkdownDescription: "Longest time a client may wait for changes in a single request: the Exchange ActiveSync Ping and Sync heartbeat, the EWS streaming subscription connection and the MAPI over HTTP NotificationWait (which never waits longer than 5 minutes)",
+					Computed:            true,
+				},
+				"max_object_size": schema.Int64Attribute{
+					MarkdownDescription: "Maximum size of the Exchange-only properties stored for a single object, such as extended properties set by Outlook",
+					Computed:            true,
+				},
+				"max_request_size": schema.Int64Attribute{
+					MarkdownDescription: "Maximum size of an Exchange request that the server will accept",
+					Computed:            true,
 				},
 			},
 		},
@@ -12278,6 +15350,14 @@ var generatedDataSources = []dataSourceDescriptor{
 					MarkdownDescription: "Time an authenticated session can remain idle before the server terminates it",
 					Computed:            true,
 				},
+				"compression_level": schema.Int64Attribute{
+					MarkdownDescription: "DEFLATE compression level used for server responses on compressed sessions, from 1 (fastest) to 9 (smallest)",
+					Computed:            true,
+				},
+				"enable_compression": schema.BoolAttribute{
+					MarkdownDescription: "Whether to offer the COMPRESS=DEFLATE extension (RFC 4978) to authenticated clients. Each compressed session holds about 450 KB of compression state",
+					Computed:            true,
+				},
 				"idle_timeout": schema.Int64Attribute{
 					MarkdownDescription: "Time a connection can stay idle in the IMAP IDLE state before the server breaks the connection",
 					Computed:            true,
@@ -12346,6 +15426,10 @@ var generatedDataSources = []dataSourceDescriptor{
 					MarkdownDescription: "Allow invalid TLS certificates when connecting to the Redis server",
 					Computed:            true,
 				},
+				"attempt_timeout": schema.Int64Attribute{
+					MarkdownDescription: "Maximum time to wait for the reply to one attempt of a request",
+					Computed:            true,
+				},
 				"auth_secret": schema.SingleNestedAttribute{
 					MarkdownDescription: "Password to connect to the store",
 					Computed:            true,
@@ -12373,9 +15457,26 @@ var generatedDataSources = []dataSourceDescriptor{
 					MarkdownDescription: "Username to connect to the store",
 					Computed:            true,
 				},
+				"cluster_discovery": schema.BoolAttribute{
+					MarkdownDescription: "Learn the members of a Stalwart Keep cluster from the servers listed and place each key on the member that owns it. Requires the cluster secret",
+					Computed:            true,
+				},
 				"connect_timeout": schema.Int64Attribute{
 					MarkdownDescription: "Maximum time to wait for a new connection to the Redis server to be established",
 					Computed:            true,
+				},
+				"connections": schema.Int64Attribute{
+					MarkdownDescription: "Number of connections per server when no cluster secret is set",
+					Computed:            true,
+				},
+				"deadline": schema.Int64Attribute{
+					MarkdownDescription: "Maximum time a request may take over all its attempts. Must not be shorter than the attempt timeout",
+					Computed:            true,
+				},
+				"hosts": schema.SetAttribute{
+					MarkdownDescription: "Stalwart Keep servers to connect to, as host:port pairs. With cluster discovery these are the seeds from which the members are learned; without it only the first one is used",
+					Computed:            true,
+					ElementType:         types.StringType,
 				},
 				"max_retries": schema.Int64Attribute{
 					MarkdownDescription: "Number of retries to connect to the Redis cluster",
@@ -12413,6 +15514,29 @@ var generatedDataSources = []dataSourceDescriptor{
 					MarkdownDescription: "Whether to read from replicas",
 					Computed:            true,
 				},
+				"secret": schema.SingleNestedAttribute{
+					MarkdownDescription: "Cluster secret, as 32 hexadecimal digits. Required for cluster discovery and for connections without TLS. When set, each request is sent directly to the shard that owns its key",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"type": schema.StringAttribute{
+							MarkdownDescription: "Variant discriminator.",
+							Computed:            true,
+						},
+						"file_path": schema.StringAttribute{
+							MarkdownDescription: "File path to read the secret from",
+							Computed:            true,
+						},
+						"secret": schema.StringAttribute{
+							MarkdownDescription: "Password or secret value",
+							Computed:            true,
+							Sensitive:           true,
+						},
+						"variable_name": schema.StringAttribute{
+							MarkdownDescription: "Environment variable name to read the secret from",
+							Computed:            true,
+						},
+					},
+				},
 				"sentinel_secret": schema.SingleNestedAttribute{
 					MarkdownDescription: "Password to connect to the Sentinel nodes",
 					Computed:            true,
@@ -12442,6 +15566,10 @@ var generatedDataSources = []dataSourceDescriptor{
 				},
 				"service_name": schema.StringAttribute{
 					MarkdownDescription: "Name of the monitored master (service) to query via the Sentinels",
+					Computed:            true,
+				},
+				"shard_connections": schema.Int64Attribute{
+					MarkdownDescription: "Number of connections per server shard when the cluster secret is set",
 					Computed:            true,
 				},
 				"stores": schema.ListNestedAttribute{
@@ -12567,6 +15695,40 @@ var generatedDataSources = []dataSourceDescriptor{
 						},
 					},
 				},
+				"stream_mode": schema.StringAttribute{
+					MarkdownDescription: "Which servers carry cluster events when this store is the cluster coordinator",
+					Computed:            true,
+				},
+				"tls": schema.SingleNestedAttribute{
+					MarkdownDescription: "How connections to Stalwart Keep are protected and authenticated",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"type": schema.StringAttribute{
+							MarkdownDescription: "Variant discriminator.",
+							Computed:            true,
+						},
+						"ca_path": schema.StringAttribute{
+							MarkdownDescription: "Path of the cluster CA certificate file",
+							Computed:            true,
+						},
+						"cert_path": schema.StringAttribute{
+							MarkdownDescription: "Path of this node's certificate chain file",
+							Computed:            true,
+						},
+						"key_path": schema.StringAttribute{
+							MarkdownDescription: "Path of this node's private key file, in PEM or DER format",
+							Computed:            true,
+						},
+						"server_keys_path": schema.StringAttribute{
+							MarkdownDescription: "Path of the PEM file listing the public keys of the Stalwart Keep servers to accept",
+							Computed:            true,
+						},
+						"server_name": schema.StringAttribute{
+							MarkdownDescription: "Name the server certificates must carry. Leave empty to use the host of each server",
+							Computed:            true,
+						},
+					},
+				},
 				"url": schema.StringAttribute{
 					MarkdownDescription: "URL of the Redis server",
 					Computed:            true,
@@ -12661,7 +15823,7 @@ var generatedDataSources = []dataSourceDescriptor{
 					Computed:            true,
 				},
 				"max_concurrent_requests": schema.Int64Attribute{
-					MarkdownDescription: "Restricts the number of concurrent requests a user can make to the JMAP server",
+					MarkdownDescription: "Maximum number of authenticated HTTP requests an account can have in progress at the same time, counted together across JMAP (including WebSocket and EventSource), WebDAV, CalDAV, CardDAV, Exchange, SCIM, OAuth and the management API. Accounts with the unlimitedRequests permission are exempt. The value is also advertised to JMAP clients in the session capabilities",
 					Computed:            true,
 				},
 				"max_concurrent_uploads": schema.Int64Attribute{
@@ -12694,6 +15856,10 @@ var generatedDataSources = []dataSourceDescriptor{
 				},
 				"max_set_objects": schema.Int64Attribute{
 					MarkdownDescription: "Establishes the maximum number of objects that can be modified in a single method call",
+					Computed:            true,
+				},
+				"max_signature_size": schema.Int64Attribute{
+					MarkdownDescription: "Maximum size in bytes of the text and HTML signatures of a JMAP Identity",
 					Computed:            true,
 				},
 				"max_snippet_results": schema.Int64Attribute{
@@ -12843,6 +16009,381 @@ var generatedDataSources = []dataSourceDescriptor{
 		},
 	},
 	{
+		Name:     "mail_rule",
+		JMAPType: "x:MailRule",
+		HasName:  true,
+		Schema: schema.Schema{
+			MarkdownDescription: "A rule applied to mail delivered to the account: when a message matches its conditions, the rule's actions run.",
+			Attributes: map[string]schema.Attribute{
+				"id": schema.StringAttribute{
+					MarkdownDescription: "Identifier of the object. Set either `id` or `name`.",
+					Optional:            true,
+					Computed:            true,
+				},
+				"actions": schema.SingleNestedAttribute{
+					MarkdownDescription: "What happens to a matching message; at least one action is required. The order is fixed: keywords are cleared, removed and added, the importance is set, then the message is redirected, replied to, copied, moved, discarded or rejected, and processing stops last.",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"add_keywords": schema.SetAttribute{
+							MarkdownDescription: "Keywords added to the message; $seen marks it as read, $flagged flags it and $notjunk keeps it out of Junk",
+							Computed:            true,
+							ElementType:         types.StringType,
+						},
+						"clear_keywords": schema.BoolAttribute{
+							MarkdownDescription: "Whether the keywords added by earlier rules are removed first",
+							Computed:            true,
+						},
+						"copy_to": schema.SetAttribute{
+							MarkdownDescription: "Mailboxes the message is copied to; the rule keeps working when a mailbox is renamed",
+							Computed:            true,
+							ElementType:         types.StringType,
+						},
+						"discard": schema.BoolAttribute{
+							MarkdownDescription: "Whether the message is deleted permanently",
+							Computed:            true,
+						},
+						"move_to": schema.SetAttribute{
+							MarkdownDescription: "Mailboxes the message is moved to; moving to Junk also marks it as spam. The rule keeps working when a mailbox is renamed",
+							Computed:            true,
+							ElementType:         types.StringType,
+						},
+						"redirect": schema.SingleNestedAttribute{
+							MarkdownDescription: "Other addresses the message is redirected to",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"addresses": schema.SetAttribute{
+									MarkdownDescription: "Addresses the message is redirected to",
+									Computed:            true,
+									ElementType:         types.StringType,
+								},
+								"keep_copy": schema.BoolAttribute{
+									MarkdownDescription: "Whether a copy is also delivered to the account",
+									Computed:            true,
+								},
+							},
+						},
+						"reject": schema.SingleNestedAttribute{
+							MarkdownDescription: "Rejection returned to the sender when their return path is verified, otherwise the message is discarded silently; only alone, and it always stops processing",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"reason": schema.StringAttribute{
+									MarkdownDescription: "Text returned to the sender",
+									Computed:            true,
+								},
+							},
+						},
+						"remove_keywords": schema.SetAttribute{
+							MarkdownDescription: "Keywords removed from the message, before addKeywords is applied; $flagged clears the flag",
+							Computed:            true,
+							ElementType:         types.StringType,
+						},
+						"reply": schema.SingleNestedAttribute{
+							MarkdownDescription: "Template the sender is answered with",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"days": schema.Int64Attribute{
+									MarkdownDescription: "Minimum number of days between two replies to the same sender; 0 replies to every message",
+									Computed:            true,
+								},
+								"html_body": schema.StringAttribute{
+									MarkdownDescription: "HTML body of the reply",
+									Computed:            true,
+								},
+								"subject": schema.StringAttribute{
+									MarkdownDescription: "Subject of the reply; when empty, the original subject with a prefix is used",
+									Computed:            true,
+								},
+								"text_body": schema.StringAttribute{
+									MarkdownDescription: "Plain text body of the reply",
+									Computed:            true,
+								},
+							},
+						},
+						"set_importance": schema.StringAttribute{
+							MarkdownDescription: "Importance the message is given",
+							Computed:            true,
+						},
+						"stop_processing": schema.BoolAttribute{
+							MarkdownDescription: "Whether later rules are skipped after this rule matches",
+							Computed:            true,
+						},
+					},
+				},
+				"conditions": schema.SingleNestedAttribute{
+					MarkdownDescription: "Which messages the rule applies to; a rule without conditions applies to every message",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"match_all": schema.ListNestedAttribute{
+							MarkdownDescription: "Tests that must all match",
+							Computed:            true,
+							NestedObject: schema.NestedAttributeObject{
+								Attributes: map[string]schema.Attribute{
+									"type": schema.StringAttribute{
+										MarkdownDescription: "Variant discriminator.",
+										Computed:            true,
+									},
+									"date": schema.StringAttribute{
+										MarkdownDescription: "Date and time, in UTC",
+										Computed:            true,
+									},
+									"header": schema.StringAttribute{
+										MarkdownDescription: "Header name",
+										Computed:            true,
+									},
+									"keywords": schema.SetAttribute{
+										MarkdownDescription: "Keywords (IMAP flags) set by an earlier rule or listed in the Keywords header; the test matches when any of them is present",
+										Computed:            true,
+										ElementType:         types.StringType,
+									},
+									"kilobytes": schema.Int64Attribute{
+										MarkdownDescription: "Size in kilobytes",
+										Computed:            true,
+									},
+									"kind": schema.StringAttribute{
+										MarkdownDescription: "Message type",
+										Computed:            true,
+									},
+									"level": schema.StringAttribute{
+										MarkdownDescription: "Importance level",
+										Computed:            true,
+									},
+									"operator": schema.StringAttribute{
+										MarkdownDescription: "How the addresses are compared",
+										Computed:            true,
+									},
+									"percent": schema.Int64Attribute{
+										MarkdownDescription: "Spam score on a scale of 0 to 100; the test matches at or above it",
+										Computed:            true,
+									},
+									"placement": schema.StringAttribute{
+										MarkdownDescription: "Where the account's address appears",
+										Computed:            true,
+									},
+									"slots": schema.ListNestedAttribute{
+										MarkdownDescription: "Days and times of the week; an end earlier than the start spans midnight into the next day",
+										Computed:            true,
+										NestedObject: schema.NestedAttributeObject{
+											Attributes: map[string]schema.Attribute{
+												"days": schema.SetAttribute{
+													MarkdownDescription: "Days of the week the interval applies to",
+													Computed:            true,
+													ElementType:         types.StringType,
+												},
+												"end": schema.StringAttribute{
+													MarkdownDescription: "End of the interval; 24:00 is the end of the day",
+													Computed:            true,
+												},
+												"start": schema.StringAttribute{
+													MarkdownDescription: "Start of the interval",
+													Computed:            true,
+												},
+											},
+										},
+									},
+									"time_zone": schema.StringAttribute{
+										MarkdownDescription: "Time zone of the slots. When empty, the account time zone at the time the rules were last saved is used.",
+										Computed:            true,
+									},
+									"values": schema.SetAttribute{
+										MarkdownDescription: "Values compared with the addresses; the test matches when any value matches",
+										Computed:            true,
+										ElementType:         types.StringType,
+									},
+								},
+							},
+						},
+						"match_any": schema.ListNestedAttribute{
+							MarkdownDescription: "Tests of which at least one must match; ignored when empty",
+							Computed:            true,
+							NestedObject: schema.NestedAttributeObject{
+								Attributes: map[string]schema.Attribute{
+									"type": schema.StringAttribute{
+										MarkdownDescription: "Variant discriminator.",
+										Computed:            true,
+									},
+									"date": schema.StringAttribute{
+										MarkdownDescription: "Date and time, in UTC",
+										Computed:            true,
+									},
+									"header": schema.StringAttribute{
+										MarkdownDescription: "Header name",
+										Computed:            true,
+									},
+									"keywords": schema.SetAttribute{
+										MarkdownDescription: "Keywords (IMAP flags) set by an earlier rule or listed in the Keywords header; the test matches when any of them is present",
+										Computed:            true,
+										ElementType:         types.StringType,
+									},
+									"kilobytes": schema.Int64Attribute{
+										MarkdownDescription: "Size in kilobytes",
+										Computed:            true,
+									},
+									"kind": schema.StringAttribute{
+										MarkdownDescription: "Message type",
+										Computed:            true,
+									},
+									"level": schema.StringAttribute{
+										MarkdownDescription: "Importance level",
+										Computed:            true,
+									},
+									"operator": schema.StringAttribute{
+										MarkdownDescription: "How the addresses are compared",
+										Computed:            true,
+									},
+									"percent": schema.Int64Attribute{
+										MarkdownDescription: "Spam score on a scale of 0 to 100; the test matches at or above it",
+										Computed:            true,
+									},
+									"placement": schema.StringAttribute{
+										MarkdownDescription: "Where the account's address appears",
+										Computed:            true,
+									},
+									"slots": schema.ListNestedAttribute{
+										MarkdownDescription: "Days and times of the week; an end earlier than the start spans midnight into the next day",
+										Computed:            true,
+										NestedObject: schema.NestedAttributeObject{
+											Attributes: map[string]schema.Attribute{
+												"days": schema.SetAttribute{
+													MarkdownDescription: "Days of the week the interval applies to",
+													Computed:            true,
+													ElementType:         types.StringType,
+												},
+												"end": schema.StringAttribute{
+													MarkdownDescription: "End of the interval; 24:00 is the end of the day",
+													Computed:            true,
+												},
+												"start": schema.StringAttribute{
+													MarkdownDescription: "Start of the interval",
+													Computed:            true,
+												},
+											},
+										},
+									},
+									"time_zone": schema.StringAttribute{
+										MarkdownDescription: "Time zone of the slots. When empty, the account time zone at the time the rules were last saved is used.",
+										Computed:            true,
+									},
+									"values": schema.SetAttribute{
+										MarkdownDescription: "Values compared with the addresses; the test matches when any value matches",
+										Computed:            true,
+										ElementType:         types.StringType,
+									},
+								},
+							},
+						},
+						"match_none": schema.ListNestedAttribute{
+							MarkdownDescription: "Tests of which none may match",
+							Computed:            true,
+							NestedObject: schema.NestedAttributeObject{
+								Attributes: map[string]schema.Attribute{
+									"type": schema.StringAttribute{
+										MarkdownDescription: "Variant discriminator.",
+										Computed:            true,
+									},
+									"date": schema.StringAttribute{
+										MarkdownDescription: "Date and time, in UTC",
+										Computed:            true,
+									},
+									"header": schema.StringAttribute{
+										MarkdownDescription: "Header name",
+										Computed:            true,
+									},
+									"keywords": schema.SetAttribute{
+										MarkdownDescription: "Keywords (IMAP flags) set by an earlier rule or listed in the Keywords header; the test matches when any of them is present",
+										Computed:            true,
+										ElementType:         types.StringType,
+									},
+									"kilobytes": schema.Int64Attribute{
+										MarkdownDescription: "Size in kilobytes",
+										Computed:            true,
+									},
+									"kind": schema.StringAttribute{
+										MarkdownDescription: "Message type",
+										Computed:            true,
+									},
+									"level": schema.StringAttribute{
+										MarkdownDescription: "Importance level",
+										Computed:            true,
+									},
+									"operator": schema.StringAttribute{
+										MarkdownDescription: "How the addresses are compared",
+										Computed:            true,
+									},
+									"percent": schema.Int64Attribute{
+										MarkdownDescription: "Spam score on a scale of 0 to 100; the test matches at or above it",
+										Computed:            true,
+									},
+									"placement": schema.StringAttribute{
+										MarkdownDescription: "Where the account's address appears",
+										Computed:            true,
+									},
+									"slots": schema.ListNestedAttribute{
+										MarkdownDescription: "Days and times of the week; an end earlier than the start spans midnight into the next day",
+										Computed:            true,
+										NestedObject: schema.NestedAttributeObject{
+											Attributes: map[string]schema.Attribute{
+												"days": schema.SetAttribute{
+													MarkdownDescription: "Days of the week the interval applies to",
+													Computed:            true,
+													ElementType:         types.StringType,
+												},
+												"end": schema.StringAttribute{
+													MarkdownDescription: "End of the interval; 24:00 is the end of the day",
+													Computed:            true,
+												},
+												"start": schema.StringAttribute{
+													MarkdownDescription: "Start of the interval",
+													Computed:            true,
+												},
+											},
+										},
+									},
+									"time_zone": schema.StringAttribute{
+										MarkdownDescription: "Time zone of the slots. When empty, the account time zone at the time the rules were last saved is used.",
+										Computed:            true,
+									},
+									"values": schema.SetAttribute{
+										MarkdownDescription: "Values compared with the addresses; the test matches when any value matches",
+										Computed:            true,
+										ElementType:         types.StringType,
+									},
+								},
+							},
+						},
+					},
+				},
+				"is_enabled": schema.BoolAttribute{
+					MarkdownDescription: "Whether the rule runs when mail is delivered",
+					Computed:            true,
+				},
+				"name": schema.StringAttribute{
+					MarkdownDescription: "Name of the rule",
+					Optional:            true,
+					Computed:            true,
+				},
+				"position": schema.Int64Attribute{
+					MarkdownDescription: "Order in which the rule runs; lower runs first",
+					Computed:            true,
+				},
+			},
+		},
+	},
+	{
+		Name:     "mail_rules",
+		JMAPType: "x:MailRule",
+		Plural:   true,
+		Schema: schema.Schema{
+			MarkdownDescription: "Lists the identifiers of all `x:MailRule` objects on the server.",
+			Attributes: map[string]schema.Attribute{
+				"ids": schema.SetAttribute{
+					MarkdownDescription: "Identifiers of all objects of this type.",
+					Computed:            true,
+					ElementType:         types.StringType,
+				},
+			},
+		},
+	},
+	{
 		Name:     "mailing_list",
 		JMAPType: "x:MailingList",
 		HasName:  true,
@@ -12926,7 +16467,7 @@ var generatedDataSources = []dataSourceDescriptor{
 		Name:     "masked_email",
 		JMAPType: "x:MaskedEmail",
 		Schema: schema.Schema{
-			MarkdownDescription: "Defines a masked email address for privacy protection. Requires an Enterprise license.",
+			MarkdownDescription: "Defines a masked email address for privacy protection.",
 			Attributes: map[string]schema.Attribute{
 				"id": schema.StringAttribute{
 					MarkdownDescription: "Identifier of the object.",
@@ -13399,9 +16940,32 @@ var generatedDataSources = []dataSourceDescriptor{
 					MarkdownDescription: "Username to connect to the store",
 					Computed:            true,
 				},
-				"cluster_file": schema.StringAttribute{
-					MarkdownDescription: "Path to the cluster file for the FoundationDB cluster",
+				"cluster": schema.SingleNestedAttribute{
+					MarkdownDescription: "How the FoundationDB cluster is located: from a cluster file or from coordinators entered manually",
 					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"type": schema.StringAttribute{
+							MarkdownDescription: "Variant discriminator.",
+							Computed:            true,
+						},
+						"coordinators": schema.SetAttribute{
+							MarkdownDescription: "Coordinators as ip:port or hostname:port, with a ':tls' suffix for coordinators that require TLS",
+							Computed:            true,
+							ElementType:         types.StringType,
+						},
+						"description": schema.StringAttribute{
+							MarkdownDescription: "Cluster description, the part of the connection string before ':' (letters, digits and underscores)",
+							Computed:            true,
+						},
+						"id": schema.StringAttribute{
+							MarkdownDescription: "Cluster ID, the part of the connection string between ':' and '@' (letters and digits)",
+							Computed:            true,
+						},
+						"path": schema.StringAttribute{
+							MarkdownDescription: "Path to the cluster file. When empty, the platform default (/etc/foundationdb/fdb.cluster on Linux, /usr/local/etc/foundationdb/fdb.cluster on macOS and FreeBSD, C:\\ProgramData\\foundationdb\\fdb.cluster on Windows)",
+							Computed:            true,
+						},
+					},
 				},
 				"connect_timeout": schema.Int64Attribute{
 					MarkdownDescription: "Maximum time to wait for a connection to the database server to be established",
@@ -13449,6 +17013,10 @@ var generatedDataSources = []dataSourceDescriptor{
 				},
 				"port": schema.Int64Attribute{
 					MarkdownDescription: "Port of the database server",
+					Computed:            true,
+				},
+				"protocol": schema.StringAttribute{
+					MarkdownDescription: "FoundationDB protocol version to speak. Negotiate accepts every supported version; a fixed version refuses clusters running any other",
 					Computed:            true,
 				},
 				"read_replicas": schema.ListNestedAttribute{
@@ -13499,6 +17067,222 @@ var generatedDataSources = []dataSourceDescriptor{
 								MarkdownDescription: "Port of the database server",
 								Computed:            true,
 							},
+						},
+					},
+				},
+				"response_timeout": schema.Int64Attribute{
+					MarkdownDescription: "Maximum time to wait for the database server to start answering a request before the connection is closed and the request fails. When unset, requests wait indefinitely.",
+					Computed:            true,
+				},
+				"tls": schema.SingleNestedAttribute{
+					MarkdownDescription: "TLS certificates and policy used for coordinators and servers with a ':tls' address",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"type": schema.StringAttribute{
+							MarkdownDescription: "Variant discriminator.",
+							Computed:            true,
+						},
+						"ca_certificate": schema.SingleNestedAttribute{
+							MarkdownDescription: "Trusted CA certificates in PEM format. When empty, the last certificate of the client chain is the trusted certificate",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"value": schema.StringAttribute{
+									MarkdownDescription: "Text value",
+									Computed:            true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+						"certificate": schema.SingleNestedAttribute{
+							MarkdownDescription: "Client certificate chain in PEM format, leaf certificate first. Certificates read from a file are reloaded when the file changes",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"value": schema.StringAttribute{
+									MarkdownDescription: "Text value",
+									Computed:            true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+						"disable_plaintext_connection": schema.BoolAttribute{
+							MarkdownDescription: "Refuse coordinators and servers that do not use TLS",
+							Computed:            true,
+						},
+						"private_key": schema.SingleNestedAttribute{
+							MarkdownDescription: "Client private key in PEM format (PKCS#8, optionally encrypted). Keys read from a file are reloaded when the file changes",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"secret": schema.StringAttribute{
+									MarkdownDescription: "Password or secret value",
+									Computed:            true,
+									Sensitive:           true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+						"private_key_password": schema.SingleNestedAttribute{
+							MarkdownDescription: "Passphrase of an encrypted private key",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"secret": schema.StringAttribute{
+									MarkdownDescription: "Password or secret value",
+									Computed:            true,
+									Sensitive:           true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+						"verify_peers": schema.SetAttribute{
+							MarkdownDescription: "Peer verification rules in FoundationDB tls_verify_peers syntax; a peer is accepted when any rule matches. When empty, Check.Valid=1",
+							Computed:            true,
+							ElementType:         types.StringType,
+						},
+					},
+				},
+				"tls_settings": schema.SingleNestedAttribute{
+					MarkdownDescription: "Trusted certificate authorities, revocation lists and client certificate used when TLS is enabled",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"type": schema.StringAttribute{
+							MarkdownDescription: "Variant discriminator.",
+							Computed:            true,
+						},
+						"ca_certificates": schema.SingleNestedAttribute{
+							MarkdownDescription: "Trusted certificate authorities in PEM format. When set, they replace the system trust store",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"value": schema.StringAttribute{
+									MarkdownDescription: "Text value",
+									Computed:            true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+						"certificate": schema.SingleNestedAttribute{
+							MarkdownDescription: "Client certificate chain in PEM format, leaf certificate first, presented to the remote server",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"value": schema.StringAttribute{
+									MarkdownDescription: "Text value",
+									Computed:            true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+						"private_key": schema.SingleNestedAttribute{
+							MarkdownDescription: "Private key of the client certificate in PEM format",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"secret": schema.StringAttribute{
+									MarkdownDescription: "Password or secret value",
+									Computed:            true,
+									Sensitive:           true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+						"revocation_lists": schema.SingleNestedAttribute{
+							MarkdownDescription: "Certificate revocation lists in PEM format, checked against the trusted certificate authorities. Certificates issued by an authority without a matching list are accepted",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"value": schema.StringAttribute{
+									MarkdownDescription: "Text value",
+									Computed:            true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+						"verify_hostname": schema.BoolAttribute{
+							MarkdownDescription: "Whether the server certificate must be valid for the hostname. When disabled, the certificate only needs to chain to a trusted certificate authority",
+							Computed:            true,
 						},
 					},
 				},
@@ -14760,32 +18544,123 @@ var generatedDataSources = []dataSourceDescriptor{
 					MarkdownDescription: "Whether to allow connections to servers with invalid TLS certificates",
 					Computed:            true,
 				},
-				"auth_secret": schema.SingleNestedAttribute{
-					MarkdownDescription: "The secret to use when authenticating with the remote server",
+				"auth": schema.SingleNestedAttribute{
+					MarkdownDescription: "How to authenticate with the remote server",
 					Computed:            true,
 					Attributes: map[string]schema.Attribute{
 						"type": schema.StringAttribute{
 							MarkdownDescription: "Variant discriminator.",
 							Computed:            true,
 						},
-						"file_path": schema.StringAttribute{
-							MarkdownDescription: "File path to read the secret from",
+						"client_id": schema.StringAttribute{
+							MarkdownDescription: "The OAuth 2.0 client identifier",
 							Computed:            true,
 						},
-						"secret": schema.StringAttribute{
-							MarkdownDescription: "Password or secret value",
+						"client_secret": schema.SingleNestedAttribute{
+							MarkdownDescription: "The OAuth 2.0 client secret",
 							Computed:            true,
-							Sensitive:           true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"secret": schema.StringAttribute{
+									MarkdownDescription: "Password or secret value",
+									Computed:            true,
+									Sensitive:           true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
 						},
-						"variable_name": schema.StringAttribute{
-							MarkdownDescription: "Environment variable name to read the secret from",
+						"refresh_token": schema.SingleNestedAttribute{
+							MarkdownDescription: "Refresh token used with the refresh_token grant; when none is set, the client_credentials grant is used",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"secret": schema.StringAttribute{
+									MarkdownDescription: "Password or secret value",
+									Computed:            true,
+									Sensitive:           true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+						"scope": schema.StringAttribute{
+							MarkdownDescription: "Space separated scopes to request, for example https://outlook.office365.com/.default",
+							Computed:            true,
+						},
+						"secret": schema.SingleNestedAttribute{
+							MarkdownDescription: "The password to use when authenticating with the remote server",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"secret": schema.StringAttribute{
+									MarkdownDescription: "Password or secret value",
+									Computed:            true,
+									Sensitive:           true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+						"token": schema.SingleNestedAttribute{
+							MarkdownDescription: "The OAuth 2.0 access token",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"secret": schema.StringAttribute{
+									MarkdownDescription: "Password or secret value",
+									Computed:            true,
+									Sensitive:           true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+						"token_url": schema.StringAttribute{
+							MarkdownDescription: "The token endpoint of the authorization server",
+							Computed:            true,
+						},
+						"username": schema.StringAttribute{
+							MarkdownDescription: "The username to use when authenticating with the remote server",
 							Computed:            true,
 						},
 					},
-				},
-				"auth_username": schema.StringAttribute{
-					MarkdownDescription: "The username to use when authenticating with the remote server",
-					Computed:            true,
 				},
 				"description": schema.StringAttribute{
 					MarkdownDescription: "A short description of the route, which can be used to identify it in the list of routes",
@@ -14811,6 +18686,109 @@ var generatedDataSources = []dataSourceDescriptor{
 				"protocol": schema.StringAttribute{
 					MarkdownDescription: "The protocol to use when delivering messages to the remote server, which can be either SMTP or LMTP",
 					Computed:            true,
+				},
+				"tls_settings": schema.SingleNestedAttribute{
+					MarkdownDescription: "Trusted certificate authorities, revocation lists and client certificate used for TLS connections",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"type": schema.StringAttribute{
+							MarkdownDescription: "Variant discriminator.",
+							Computed:            true,
+						},
+						"ca_certificates": schema.SingleNestedAttribute{
+							MarkdownDescription: "Trusted certificate authorities in PEM format. When set, they replace the system trust store",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"value": schema.StringAttribute{
+									MarkdownDescription: "Text value",
+									Computed:            true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+						"certificate": schema.SingleNestedAttribute{
+							MarkdownDescription: "Client certificate chain in PEM format, leaf certificate first, presented to the remote server",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"value": schema.StringAttribute{
+									MarkdownDescription: "Text value",
+									Computed:            true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+						"private_key": schema.SingleNestedAttribute{
+							MarkdownDescription: "Private key of the client certificate in PEM format",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"secret": schema.StringAttribute{
+									MarkdownDescription: "Password or secret value",
+									Computed:            true,
+									Sensitive:           true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+						"revocation_lists": schema.SingleNestedAttribute{
+							MarkdownDescription: "Certificate revocation lists in PEM format, checked against the trusted certificate authorities. Certificates issued by an authority without a matching list are accepted",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"value": schema.StringAttribute{
+									MarkdownDescription: "Text value",
+									Computed:            true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+						"verify_hostname": schema.BoolAttribute{
+							MarkdownDescription: "Whether the server certificate must be valid for the hostname. When disabled, the certificate only needs to chain to a trusted certificate authority",
+							Computed:            true,
+						},
+					},
 				},
 			},
 		},
@@ -15212,7 +19190,7 @@ var generatedDataSources = []dataSourceDescriptor{
 					},
 				},
 				"add_return_path_header": schema.SingleNestedAttribute{
-					MarkdownDescription: "Whether to add a Return-Path header to the message",
+					MarkdownDescription: "Whether to add a Return-Path header to relayed messages received over SMTP; messages delivered to a local mailbox always receive one with the envelope sender",
 					Computed:            true,
 					Attributes: map[string]schema.Attribute{
 						"else": schema.StringAttribute{
@@ -15954,6 +19932,60 @@ var generatedDataSources = []dataSourceDescriptor{
 					MarkdownDescription: "Time-to-live (TTL) value for the socket, which determines how many hops a packet can make before it is discarded",
 					Computed:            true,
 				},
+				"tls_client_auth": schema.SingleNestedAttribute{
+					MarkdownDescription: "Whether clients must present a TLS certificate issued by a trusted certificate authority before the connection is accepted",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"type": schema.StringAttribute{
+							MarkdownDescription: "Variant discriminator.",
+							Computed:            true,
+						},
+						"ca_certificates": schema.SingleNestedAttribute{
+							MarkdownDescription: "Certificate authorities in PEM format that issue the client certificates accepted by the listener",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"value": schema.StringAttribute{
+									MarkdownDescription: "Text value",
+									Computed:            true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+						"revocation_lists": schema.SingleNestedAttribute{
+							MarkdownDescription: "Certificate revocation lists in PEM format; client certificates revoked by any of them are rejected. Certificates issued by an authority without a matching list are accepted",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"value": schema.StringAttribute{
+									MarkdownDescription: "Text value",
+									Computed:            true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+					},
+				},
 				"tls_disable_cipher_suites": schema.SetAttribute{
 					MarkdownDescription: "Which cipher suites to disable",
 					Computed:            true,
@@ -16238,6 +20270,56 @@ var generatedDataSources = []dataSourceDescriptor{
 		},
 	},
 	{
+		Name:     "passkey",
+		JMAPType: "x:Passkey",
+		Schema: schema.Schema{
+			MarkdownDescription: "Passkey for passwordless sign-in to the account.",
+			Attributes: map[string]schema.Attribute{
+				"id": schema.StringAttribute{
+					MarkdownDescription: "Identifier of the object.",
+					Required:            true,
+				},
+				"created_at": schema.StringAttribute{
+					MarkdownDescription: "Creation date of the passkey",
+					Computed:            true,
+				},
+				"description": schema.StringAttribute{
+					MarkdownDescription: "Name of the passkey",
+					Computed:            true,
+				},
+				"registration": schema.SingleNestedAttribute{
+					MarkdownDescription: "WebAuthn registration response produced by the authenticator, only accepted on creation",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"attestation_object": schema.StringAttribute{
+							MarkdownDescription: "Attestation object returned by the authenticator, base64url encoded",
+							Computed:            true,
+						},
+						"client_data_json": schema.StringAttribute{
+							MarkdownDescription: "Client data JSON returned by the authenticator, base64url encoded",
+							Computed:            true,
+						},
+					},
+				},
+			},
+		},
+	},
+	{
+		Name:     "passkeys",
+		JMAPType: "x:Passkey",
+		Plural:   true,
+		Schema: schema.Schema{
+			MarkdownDescription: "Lists the identifiers of all `x:Passkey` objects on the server.",
+			Attributes: map[string]schema.Attribute{
+				"ids": schema.SetAttribute{
+					MarkdownDescription: "Identifiers of all objects of this type.",
+					Computed:            true,
+					ElementType:         types.StringType,
+				},
+			},
+		},
+	},
+	{
 		Name:     "public_key",
 		JMAPType: "x:PublicKey",
 		Schema: schema.Schema{
@@ -16414,6 +20496,10 @@ var generatedDataSources = []dataSourceDescriptor{
 					MarkdownDescription: "Whether reports should be forwarded to their final recipient after analysis",
 					Computed:            true,
 				},
+				"max_inbound_report_entries": schema.Int64Attribute{
+					MarkdownDescription: "Maximum number of entries in an inbound report: records, extensions and results in a DMARC report, or policies, failure details, policy strings and MX hosts in a TLS report. Reports with more entries are rejected",
+					Computed:            true,
+				},
 				"max_inbound_report_size": schema.Int64Attribute{
 					MarkdownDescription: "Maximum size of inbound reports to be intercepted and analyzed, in bytes. Reports larger than this size will be ignored",
 					Computed:            true,
@@ -16493,6 +20579,38 @@ var generatedDataSources = []dataSourceDescriptor{
 		Plural:   true,
 		Schema: schema.Schema{
 			MarkdownDescription: "Lists the identifiers of all `x:Role` objects on the server.",
+			Attributes: map[string]schema.Attribute{
+				"ids": schema.SetAttribute{
+					MarkdownDescription: "Identifiers of all objects of this type.",
+					Computed:            true,
+					ElementType:         types.StringType,
+				},
+			},
+		},
+	},
+	{
+		Name:     "safe_sender",
+		JMAPType: "x:SafeSender",
+		Schema: schema.Schema{
+			MarkdownDescription: "A trusted sender whose mail is not moved to the Junk folder.",
+			Attributes: map[string]schema.Attribute{
+				"id": schema.StringAttribute{
+					MarkdownDescription: "Identifier of the object.",
+					Required:            true,
+				},
+				"address": schema.StringAttribute{
+					MarkdownDescription: "Email address, or a domain written as @example.org, which also covers its subdomains",
+					Computed:            true,
+				},
+			},
+		},
+	},
+	{
+		Name:     "safe_senders",
+		JMAPType: "x:SafeSender",
+		Plural:   true,
+		Schema: schema.Schema{
+			MarkdownDescription: "Lists the identifiers of all `x:SafeSender` objects on the server.",
 			Attributes: map[string]schema.Attribute{
 				"ids": schema.SetAttribute{
 					MarkdownDescription: "Identifiers of all objects of this type.",
@@ -16646,9 +20764,32 @@ var generatedDataSources = []dataSourceDescriptor{
 					MarkdownDescription: "Username to connect to the store",
 					Computed:            true,
 				},
-				"cluster_file": schema.StringAttribute{
-					MarkdownDescription: "Path to the cluster file for the FoundationDB cluster",
+				"cluster": schema.SingleNestedAttribute{
+					MarkdownDescription: "How the FoundationDB cluster is located: from a cluster file or from coordinators entered manually",
 					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"type": schema.StringAttribute{
+							MarkdownDescription: "Variant discriminator.",
+							Computed:            true,
+						},
+						"coordinators": schema.SetAttribute{
+							MarkdownDescription: "Coordinators as ip:port or hostname:port, with a ':tls' suffix for coordinators that require TLS",
+							Computed:            true,
+							ElementType:         types.StringType,
+						},
+						"description": schema.StringAttribute{
+							MarkdownDescription: "Cluster description, the part of the connection string before ':' (letters, digits and underscores)",
+							Computed:            true,
+						},
+						"id": schema.StringAttribute{
+							MarkdownDescription: "Cluster ID, the part of the connection string between ':' and '@' (letters and digits)",
+							Computed:            true,
+						},
+						"path": schema.StringAttribute{
+							MarkdownDescription: "Path to the cluster file. When empty, the platform default (/etc/foundationdb/fdb.cluster on Linux, /usr/local/etc/foundationdb/fdb.cluster on macOS and FreeBSD, C:\\ProgramData\\foundationdb\\fdb.cluster on Windows)",
+							Computed:            true,
+						},
+					},
 				},
 				"connect_timeout": schema.Int64Attribute{
 					MarkdownDescription: "Maximum time to wait for a connection to the database server to be established",
@@ -16787,6 +20928,10 @@ var generatedDataSources = []dataSourceDescriptor{
 					MarkdownDescription: "Port of the database server",
 					Computed:            true,
 				},
+				"protocol": schema.StringAttribute{
+					MarkdownDescription: "FoundationDB protocol version to speak. Negotiate accepts every supported version; a fixed version refuses clusters running any other",
+					Computed:            true,
+				},
 				"read_replicas": schema.ListNestedAttribute{
 					MarkdownDescription: "List of read replicas for the store Requires an Enterprise license.",
 					Computed:            true,
@@ -16838,9 +20983,225 @@ var generatedDataSources = []dataSourceDescriptor{
 						},
 					},
 				},
+				"response_timeout": schema.Int64Attribute{
+					MarkdownDescription: "Maximum time to wait for the database server to start answering a request before the connection is closed and the request fails. When unset, requests wait indefinitely.",
+					Computed:            true,
+				},
 				"timeout": schema.Int64Attribute{
 					MarkdownDescription: "Timeout for HTTP requests",
 					Computed:            true,
+				},
+				"tls": schema.SingleNestedAttribute{
+					MarkdownDescription: "TLS certificates and policy used for coordinators and servers with a ':tls' address",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"type": schema.StringAttribute{
+							MarkdownDescription: "Variant discriminator.",
+							Computed:            true,
+						},
+						"ca_certificate": schema.SingleNestedAttribute{
+							MarkdownDescription: "Trusted CA certificates in PEM format. When empty, the last certificate of the client chain is the trusted certificate",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"value": schema.StringAttribute{
+									MarkdownDescription: "Text value",
+									Computed:            true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+						"certificate": schema.SingleNestedAttribute{
+							MarkdownDescription: "Client certificate chain in PEM format, leaf certificate first. Certificates read from a file are reloaded when the file changes",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"value": schema.StringAttribute{
+									MarkdownDescription: "Text value",
+									Computed:            true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+						"disable_plaintext_connection": schema.BoolAttribute{
+							MarkdownDescription: "Refuse coordinators and servers that do not use TLS",
+							Computed:            true,
+						},
+						"private_key": schema.SingleNestedAttribute{
+							MarkdownDescription: "Client private key in PEM format (PKCS#8, optionally encrypted). Keys read from a file are reloaded when the file changes",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"secret": schema.StringAttribute{
+									MarkdownDescription: "Password or secret value",
+									Computed:            true,
+									Sensitive:           true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+						"private_key_password": schema.SingleNestedAttribute{
+							MarkdownDescription: "Passphrase of an encrypted private key",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"secret": schema.StringAttribute{
+									MarkdownDescription: "Password or secret value",
+									Computed:            true,
+									Sensitive:           true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+						"verify_peers": schema.SetAttribute{
+							MarkdownDescription: "Peer verification rules in FoundationDB tls_verify_peers syntax; a peer is accepted when any rule matches. When empty, Check.Valid=1",
+							Computed:            true,
+							ElementType:         types.StringType,
+						},
+					},
+				},
+				"tls_settings": schema.SingleNestedAttribute{
+					MarkdownDescription: "Trusted certificate authorities, revocation lists and client certificate used when TLS is enabled",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"type": schema.StringAttribute{
+							MarkdownDescription: "Variant discriminator.",
+							Computed:            true,
+						},
+						"ca_certificates": schema.SingleNestedAttribute{
+							MarkdownDescription: "Trusted certificate authorities in PEM format. When set, they replace the system trust store",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"value": schema.StringAttribute{
+									MarkdownDescription: "Text value",
+									Computed:            true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+						"certificate": schema.SingleNestedAttribute{
+							MarkdownDescription: "Client certificate chain in PEM format, leaf certificate first, presented to the remote server",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"value": schema.StringAttribute{
+									MarkdownDescription: "Text value",
+									Computed:            true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+						"private_key": schema.SingleNestedAttribute{
+							MarkdownDescription: "Private key of the client certificate in PEM format",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"secret": schema.StringAttribute{
+									MarkdownDescription: "Password or secret value",
+									Computed:            true,
+									Sensitive:           true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+						"revocation_lists": schema.SingleNestedAttribute{
+							MarkdownDescription: "Certificate revocation lists in PEM format, checked against the trusted certificate authorities. Certificates issued by an authority without a matching list are accepted",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"value": schema.StringAttribute{
+									MarkdownDescription: "Text value",
+									Computed:            true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+						"verify_hostname": schema.BoolAttribute{
+							MarkdownDescription: "Whether the server certificate must be valid for the hostname. When disabled, the certificate only needs to chain to a trusted certificate authority",
+							Computed:            true,
+						},
+					},
 				},
 				"transaction_retry_delay": schema.Int64Attribute{
 					MarkdownDescription: "Transaction maximum retry delay",
@@ -17143,6 +21504,10 @@ var generatedDataSources = []dataSourceDescriptor{
 				},
 				"allow_directory_queries": schema.BoolAttribute{
 					MarkdownDescription: "Whether authenticated users can query the directory via WebDAV and JMAP",
+					Computed:            true,
+				},
+				"list_mailing_lists": schema.BoolAttribute{
+					MarkdownDescription: "Whether JMAP principal queries also return mailing lists, so users can find them in directory searches. Requires directory queries to be allowed",
 					Computed:            true,
 				},
 				"max_shares": schema.Int64Attribute{
@@ -19083,6 +23448,22 @@ var generatedDataSources = []dataSourceDescriptor{
 					MarkdownDescription: "Maximum number of URL redirector requests sent per message; cached results do not count towards this limit",
 					Computed:            true,
 				},
+				"qr_code_fetch_remote": schema.BoolAttribute{
+					MarkdownDescription: "Whether to download remote images referenced by HTML messages when looking for QR codes. Downloading an image can confirm to the sender that the address is valid",
+					Computed:            true,
+				},
+				"qr_code_max_image_size": schema.Int64Attribute{
+					MarkdownDescription: "Images larger than this size are not decoded when looking for QR codes",
+					Computed:            true,
+				},
+				"qr_code_max_images": schema.Int64Attribute{
+					MarkdownDescription: "Maximum number of images decoded per message when looking for QR codes",
+					Computed:            true,
+				},
+				"qr_code_scan": schema.BoolAttribute{
+					MarkdownDescription: "Whether to decode QR codes found in message images and in codes drawn with HTML tables or block characters, and check the URLs they contain",
+					Computed:            true,
+				},
 				"redirect_cache_ttl": schema.Int64Attribute{
 					MarkdownDescription: "Time to cache the destination of a resolved URL redirect",
 					Computed:            true,
@@ -19417,6 +23798,10 @@ var generatedDataSources = []dataSourceDescriptor{
 							MarkdownDescription: "Allow invalid TLS certificates when connecting to the store",
 							Computed:            true,
 						},
+						"attempt_timeout": schema.Int64Attribute{
+							MarkdownDescription: "Maximum time to wait for the reply to one attempt of a request",
+							Computed:            true,
+						},
 						"auth_secret": schema.SingleNestedAttribute{
 							MarkdownDescription: "Password to connect to the store",
 							Computed:            true,
@@ -19444,17 +23829,34 @@ var generatedDataSources = []dataSourceDescriptor{
 							MarkdownDescription: "Username to connect to the store",
 							Computed:            true,
 						},
+						"cluster_discovery": schema.BoolAttribute{
+							MarkdownDescription: "Learn the members of a Stalwart Keep cluster from the servers listed and place each key on the member that owns it. Requires the cluster secret",
+							Computed:            true,
+						},
 						"connect_timeout": schema.Int64Attribute{
 							MarkdownDescription: "Maximum time to wait for a connection to the database server to be established",
+							Computed:            true,
+						},
+						"connections": schema.Int64Attribute{
+							MarkdownDescription: "Number of connections per server when no cluster secret is set",
 							Computed:            true,
 						},
 						"database": schema.StringAttribute{
 							MarkdownDescription: "Name of the database",
 							Computed:            true,
 						},
+						"deadline": schema.Int64Attribute{
+							MarkdownDescription: "Maximum time a request may take over all its attempts. Must not be shorter than the attempt timeout",
+							Computed:            true,
+						},
 						"host": schema.StringAttribute{
 							MarkdownDescription: "Hostname of the database server",
 							Computed:            true,
+						},
+						"hosts": schema.SetAttribute{
+							MarkdownDescription: "Stalwart Keep servers to connect to, as host:port pairs. With cluster discovery these are the seeds from which the members are learned; without it only the first one is used",
+							Computed:            true,
+							ElementType:         types.StringType,
 						},
 						"idle_timeout": schema.Int64Attribute{
 							MarkdownDescription: "Time an idle connection may stay open before the server closes it (sets the MySQL wait_timeout session variable)",
@@ -19481,7 +23883,7 @@ var generatedDataSources = []dataSourceDescriptor{
 							Computed:            true,
 						},
 						"path": schema.StringAttribute{
-							MarkdownDescription: "Path to the SQLite data directory",
+							MarkdownDescription: "Path to the SQLite database file, created if missing. When a directory is given, the database is stored in it as stalwart.db",
 							Computed:            true,
 						},
 						"pool_max_connections": schema.Int64Attribute{
@@ -19575,6 +23977,33 @@ var generatedDataSources = []dataSourceDescriptor{
 								},
 							},
 						},
+						"response_timeout": schema.Int64Attribute{
+							MarkdownDescription: "Maximum time to wait for the database server to start answering a request before the connection is closed and the request fails. When unset, requests wait indefinitely.",
+							Computed:            true,
+						},
+						"secret": schema.SingleNestedAttribute{
+							MarkdownDescription: "Cluster secret, as 32 hexadecimal digits. Required for cluster discovery and for connections without TLS. When set, each request is sent directly to the shard that owns its key",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"secret": schema.StringAttribute{
+									MarkdownDescription: "Password or secret value",
+									Computed:            true,
+									Sensitive:           true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
 						"sentinel_secret": schema.SingleNestedAttribute{
 							MarkdownDescription: "Password to connect to the Sentinel nodes",
 							Computed:            true,
@@ -19604,6 +24033,10 @@ var generatedDataSources = []dataSourceDescriptor{
 						},
 						"service_name": schema.StringAttribute{
 							MarkdownDescription: "Name of the monitored master (service) to query via the Sentinels",
+							Computed:            true,
+						},
+						"shard_connections": schema.Int64Attribute{
+							MarkdownDescription: "Number of connections per server shard when the cluster secret is set",
 							Computed:            true,
 						},
 						"stores": schema.ListNestedAttribute{
@@ -19726,6 +24159,143 @@ var generatedDataSources = []dataSourceDescriptor{
 										Computed:            true,
 										ElementType:         types.StringType,
 									},
+								},
+							},
+						},
+						"stream_mode": schema.StringAttribute{
+							MarkdownDescription: "Which servers carry cluster events when this store is the cluster coordinator",
+							Computed:            true,
+						},
+						"tls": schema.SingleNestedAttribute{
+							MarkdownDescription: "How connections to Stalwart Keep are protected and authenticated",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"ca_path": schema.StringAttribute{
+									MarkdownDescription: "Path of the cluster CA certificate file",
+									Computed:            true,
+								},
+								"cert_path": schema.StringAttribute{
+									MarkdownDescription: "Path of this node's certificate chain file",
+									Computed:            true,
+								},
+								"key_path": schema.StringAttribute{
+									MarkdownDescription: "Path of this node's private key file, in PEM or DER format",
+									Computed:            true,
+								},
+								"server_keys_path": schema.StringAttribute{
+									MarkdownDescription: "Path of the PEM file listing the public keys of the Stalwart Keep servers to accept",
+									Computed:            true,
+								},
+								"server_name": schema.StringAttribute{
+									MarkdownDescription: "Name the server certificates must carry. Leave empty to use the host of each server",
+									Computed:            true,
+								},
+							},
+						},
+						"tls_settings": schema.SingleNestedAttribute{
+							MarkdownDescription: "Trusted certificate authorities, revocation lists and client certificate used when TLS is enabled",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"ca_certificates": schema.SingleNestedAttribute{
+									MarkdownDescription: "Trusted certificate authorities in PEM format. When set, they replace the system trust store",
+									Computed:            true,
+									Attributes: map[string]schema.Attribute{
+										"type": schema.StringAttribute{
+											MarkdownDescription: "Variant discriminator.",
+											Computed:            true,
+										},
+										"file_path": schema.StringAttribute{
+											MarkdownDescription: "File path to read the secret from",
+											Computed:            true,
+										},
+										"value": schema.StringAttribute{
+											MarkdownDescription: "Text value",
+											Computed:            true,
+										},
+										"variable_name": schema.StringAttribute{
+											MarkdownDescription: "Environment variable name to read the secret from",
+											Computed:            true,
+										},
+									},
+								},
+								"certificate": schema.SingleNestedAttribute{
+									MarkdownDescription: "Client certificate chain in PEM format, leaf certificate first, presented to the remote server",
+									Computed:            true,
+									Attributes: map[string]schema.Attribute{
+										"type": schema.StringAttribute{
+											MarkdownDescription: "Variant discriminator.",
+											Computed:            true,
+										},
+										"file_path": schema.StringAttribute{
+											MarkdownDescription: "File path to read the secret from",
+											Computed:            true,
+										},
+										"value": schema.StringAttribute{
+											MarkdownDescription: "Text value",
+											Computed:            true,
+										},
+										"variable_name": schema.StringAttribute{
+											MarkdownDescription: "Environment variable name to read the secret from",
+											Computed:            true,
+										},
+									},
+								},
+								"private_key": schema.SingleNestedAttribute{
+									MarkdownDescription: "Private key of the client certificate in PEM format",
+									Computed:            true,
+									Attributes: map[string]schema.Attribute{
+										"type": schema.StringAttribute{
+											MarkdownDescription: "Variant discriminator.",
+											Computed:            true,
+										},
+										"file_path": schema.StringAttribute{
+											MarkdownDescription: "File path to read the secret from",
+											Computed:            true,
+										},
+										"secret": schema.StringAttribute{
+											MarkdownDescription: "Password or secret value",
+											Computed:            true,
+											Sensitive:           true,
+										},
+										"variable_name": schema.StringAttribute{
+											MarkdownDescription: "Environment variable name to read the secret from",
+											Computed:            true,
+										},
+									},
+								},
+								"revocation_lists": schema.SingleNestedAttribute{
+									MarkdownDescription: "Certificate revocation lists in PEM format, checked against the trusted certificate authorities. Certificates issued by an authority without a matching list are accepted",
+									Computed:            true,
+									Attributes: map[string]schema.Attribute{
+										"type": schema.StringAttribute{
+											MarkdownDescription: "Variant discriminator.",
+											Computed:            true,
+										},
+										"file_path": schema.StringAttribute{
+											MarkdownDescription: "File path to read the secret from",
+											Computed:            true,
+										},
+										"value": schema.StringAttribute{
+											MarkdownDescription: "Text value",
+											Computed:            true,
+										},
+										"variable_name": schema.StringAttribute{
+											MarkdownDescription: "Environment variable name to read the secret from",
+											Computed:            true,
+										},
+									},
+								},
+								"verify_hostname": schema.BoolAttribute{
+									MarkdownDescription: "Whether the server certificate must be valid for the hostname. When disabled, the certificate only needs to chain to a trusted certificate authority",
+									Computed:            true,
 								},
 							},
 						},
@@ -19892,12 +24462,14 @@ var generatedDataSources = []dataSourceDescriptor{
 	{
 		Name:     "task",
 		JMAPType: "x:Task",
+		HasName:  true,
 		Schema: schema.Schema{
 			MarkdownDescription: "Represents a background task scheduled for execution.",
 			Attributes: map[string]schema.Attribute{
 				"id": schema.StringAttribute{
-					MarkdownDescription: "Identifier of the object.",
-					Required:            true,
+					MarkdownDescription: "Identifier of the object. Set either `id` or `name`.",
+					Optional:            true,
+					Computed:            true,
 				},
 				"type": schema.StringAttribute{
 					MarkdownDescription: "Variant discriminator.",
@@ -20012,6 +24584,10 @@ var generatedDataSources = []dataSourceDescriptor{
 								MarkdownDescription: "Email address of the sender of the iTIP message",
 								Computed:            true,
 							},
+							"from_name": schema.StringAttribute{
+								MarkdownDescription: "Display name of the sender, taken from the iTIP message",
+								Computed:            true,
+							},
 							"i_calendar_data": schema.StringAttribute{
 								MarkdownDescription: "iCalendar data associated with the iTIP message",
 								Computed:            true,
@@ -20031,6 +24607,11 @@ var generatedDataSources = []dataSourceDescriptor{
 							},
 						},
 					},
+				},
+				"name": schema.StringAttribute{
+					MarkdownDescription: "Name under which the archived file or Sieve script is restored",
+					Optional:            true,
+					Computed:            true,
 				},
 				"object_type": schema.StringAttribute{
 					MarkdownDescription: "Type of the shared item",
@@ -20198,7 +24779,7 @@ var generatedDataSources = []dataSourceDescriptor{
 					Computed:            true,
 				},
 				"name": schema.StringAttribute{
-					MarkdownDescription: "Name of the tenant",
+					MarkdownDescription: "Name of the tenant, unique across the server",
 					Optional:            true,
 					Computed:            true,
 				},
@@ -21214,9 +25795,32 @@ var generatedDataSources = []dataSourceDescriptor{
 					MarkdownDescription: "Username to connect to the store",
 					Computed:            true,
 				},
-				"cluster_file": schema.StringAttribute{
-					MarkdownDescription: "Path to the cluster file for the FoundationDB cluster",
+				"cluster": schema.SingleNestedAttribute{
+					MarkdownDescription: "How the FoundationDB cluster is located: from a cluster file or from coordinators entered manually",
 					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"type": schema.StringAttribute{
+							MarkdownDescription: "Variant discriminator.",
+							Computed:            true,
+						},
+						"coordinators": schema.SetAttribute{
+							MarkdownDescription: "Coordinators as ip:port or hostname:port, with a ':tls' suffix for coordinators that require TLS",
+							Computed:            true,
+							ElementType:         types.StringType,
+						},
+						"description": schema.StringAttribute{
+							MarkdownDescription: "Cluster description, the part of the connection string before ':' (letters, digits and underscores)",
+							Computed:            true,
+						},
+						"id": schema.StringAttribute{
+							MarkdownDescription: "Cluster ID, the part of the connection string between ':' and '@' (letters and digits)",
+							Computed:            true,
+						},
+						"path": schema.StringAttribute{
+							MarkdownDescription: "Path to the cluster file. When empty, the platform default (/etc/foundationdb/fdb.cluster on Linux, /usr/local/etc/foundationdb/fdb.cluster on macOS and FreeBSD, C:\\ProgramData\\foundationdb\\fdb.cluster on Windows)",
+							Computed:            true,
+						},
+					},
 				},
 				"connect_timeout": schema.Int64Attribute{
 					MarkdownDescription: "Maximum time to wait for a connection to the database server to be established",
@@ -21264,6 +25868,10 @@ var generatedDataSources = []dataSourceDescriptor{
 				},
 				"port": schema.Int64Attribute{
 					MarkdownDescription: "Port of the database server",
+					Computed:            true,
+				},
+				"protocol": schema.StringAttribute{
+					MarkdownDescription: "FoundationDB protocol version to speak. Negotiate accepts every supported version; a fixed version refuses clusters running any other",
 					Computed:            true,
 				},
 				"read_replicas": schema.ListNestedAttribute{
@@ -21314,6 +25922,222 @@ var generatedDataSources = []dataSourceDescriptor{
 								MarkdownDescription: "Port of the database server",
 								Computed:            true,
 							},
+						},
+					},
+				},
+				"response_timeout": schema.Int64Attribute{
+					MarkdownDescription: "Maximum time to wait for the database server to start answering a request before the connection is closed and the request fails. When unset, requests wait indefinitely.",
+					Computed:            true,
+				},
+				"tls": schema.SingleNestedAttribute{
+					MarkdownDescription: "TLS certificates and policy used for coordinators and servers with a ':tls' address",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"type": schema.StringAttribute{
+							MarkdownDescription: "Variant discriminator.",
+							Computed:            true,
+						},
+						"ca_certificate": schema.SingleNestedAttribute{
+							MarkdownDescription: "Trusted CA certificates in PEM format. When empty, the last certificate of the client chain is the trusted certificate",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"value": schema.StringAttribute{
+									MarkdownDescription: "Text value",
+									Computed:            true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+						"certificate": schema.SingleNestedAttribute{
+							MarkdownDescription: "Client certificate chain in PEM format, leaf certificate first. Certificates read from a file are reloaded when the file changes",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"value": schema.StringAttribute{
+									MarkdownDescription: "Text value",
+									Computed:            true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+						"disable_plaintext_connection": schema.BoolAttribute{
+							MarkdownDescription: "Refuse coordinators and servers that do not use TLS",
+							Computed:            true,
+						},
+						"private_key": schema.SingleNestedAttribute{
+							MarkdownDescription: "Client private key in PEM format (PKCS#8, optionally encrypted). Keys read from a file are reloaded when the file changes",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"secret": schema.StringAttribute{
+									MarkdownDescription: "Password or secret value",
+									Computed:            true,
+									Sensitive:           true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+						"private_key_password": schema.SingleNestedAttribute{
+							MarkdownDescription: "Passphrase of an encrypted private key",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"secret": schema.StringAttribute{
+									MarkdownDescription: "Password or secret value",
+									Computed:            true,
+									Sensitive:           true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+						"verify_peers": schema.SetAttribute{
+							MarkdownDescription: "Peer verification rules in FoundationDB tls_verify_peers syntax; a peer is accepted when any rule matches. When empty, Check.Valid=1",
+							Computed:            true,
+							ElementType:         types.StringType,
+						},
+					},
+				},
+				"tls_settings": schema.SingleNestedAttribute{
+					MarkdownDescription: "Trusted certificate authorities, revocation lists and client certificate used when TLS is enabled",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"type": schema.StringAttribute{
+							MarkdownDescription: "Variant discriminator.",
+							Computed:            true,
+						},
+						"ca_certificates": schema.SingleNestedAttribute{
+							MarkdownDescription: "Trusted certificate authorities in PEM format. When set, they replace the system trust store",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"value": schema.StringAttribute{
+									MarkdownDescription: "Text value",
+									Computed:            true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+						"certificate": schema.SingleNestedAttribute{
+							MarkdownDescription: "Client certificate chain in PEM format, leaf certificate first, presented to the remote server",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"value": schema.StringAttribute{
+									MarkdownDescription: "Text value",
+									Computed:            true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+						"private_key": schema.SingleNestedAttribute{
+							MarkdownDescription: "Private key of the client certificate in PEM format",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"secret": schema.StringAttribute{
+									MarkdownDescription: "Password or secret value",
+									Computed:            true,
+									Sensitive:           true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+						"revocation_lists": schema.SingleNestedAttribute{
+							MarkdownDescription: "Certificate revocation lists in PEM format, checked against the trusted certificate authorities. Certificates issued by an authority without a matching list are accepted",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"value": schema.StringAttribute{
+									MarkdownDescription: "Text value",
+									Computed:            true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+						"verify_hostname": schema.BoolAttribute{
+							MarkdownDescription: "Whether the server certificate must be valid for the hostname. When disabled, the certificate only needs to chain to a trusted certificate authority",
+							Computed:            true,
 						},
 					},
 				},
@@ -21386,6 +26210,10 @@ var generatedDataSources = []dataSourceDescriptor{
 								MarkdownDescription: "Variant discriminator.",
 								Computed:            true,
 							},
+							"algorithm": schema.StringAttribute{
+								MarkdownDescription: "Signature algorithm of the credential public key",
+								Computed:            true,
+							},
 							"allowed_ips": schema.SetAttribute{
 								MarkdownDescription: "List of allowed IP addresses or CIDR ranges for this credential",
 								Computed:            true,
@@ -21407,6 +26235,10 @@ var generatedDataSources = []dataSourceDescriptor{
 								MarkdownDescription: "Expiration date of the credential",
 								Computed:            true,
 							},
+							"key_id": schema.StringAttribute{
+								MarkdownDescription: "WebAuthn credential identifier, base64url encoded",
+								Computed:            true,
+							},
 							"otp_url": schema.StringAttribute{
 								MarkdownDescription: "OTP authentication URI for the account",
 								Computed:            true,
@@ -21425,6 +26257,10 @@ var generatedDataSources = []dataSourceDescriptor{
 										ElementType:         types.StringType,
 									},
 								},
+							},
+							"public_key": schema.StringAttribute{
+								MarkdownDescription: "Credential public key, base64url encoded: an uncompressed P-256 point, an Ed25519 key, or an RSA exponent length byte followed by the exponent and modulus",
+								Computed:            true,
 							},
 							"secret": schema.StringAttribute{
 								MarkdownDescription: "Secret value of the account",

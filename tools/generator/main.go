@@ -48,6 +48,10 @@ var resourceNameOverrides = map[string]string{
 	"x:OAuthClient":   "oauth_client",
 }
 
+// overrideErrs collects every bad requiredOverrides entry so one run reports
+// them all (a schema bump usually renames several fields at once).
+var overrideErrs []string
+
 var requiredOverrides = map[string][]string{
 	"acme_provider":                       {"contact"},
 	"ai_model":                            {"model", "name", "url"},
@@ -84,7 +88,7 @@ var requiredOverrides = map[string][]string{
 	"dns_server_lightsail":                {"accessKeyId", "description", "secretKey"},
 	"dns_server_linode":                   {"description", "secret"},
 	"dns_server_lua_dns":                  {"description", "token", "username"},
-	"dns_server_netcup":                   {"apiKeyId", "customerNumber", "description", "password"},
+	"dns_server_netcup":                   {"apiKey", "description"},
 	"dns_server_netlify":                  {"description", "secret"},
 	"dns_server_ns1":                      {"description", "secret"},
 	"dns_server_ovh":                      {"applicationKey", "applicationSecret", "description"},
@@ -265,6 +269,10 @@ func buildTargets(r *resolver) []resourceTarget {
 
 	sort.Slice(targets, func(i, j int) bool { return targets[i].ResourceName < targets[j].ResourceName })
 
+	if len(overrideErrs) > 0 {
+		fail(fmt.Errorf("%d bad required overrides:\n  %s", len(overrideErrs), strings.Join(overrideErrs, "\n  ")))
+	}
+
 	return targets
 }
 
@@ -273,10 +281,12 @@ func newTarget(name, jmapType, variantName string, singleton bool, object object
 	for _, field := range requiredOverrides[name] {
 		node, ok := attributes[field]
 		if !ok {
-			fail(fmt.Errorf("required override %s.%s does not exist", name, field))
+			overrideErrs = append(overrideErrs, fmt.Sprintf("required override %s.%s does not exist", name, field))
+			continue
 		}
 		if node.ServerSet {
-			fail(fmt.Errorf("required override %s.%s is server set", name, field))
+			overrideErrs = append(overrideErrs, fmt.Sprintf("required override %s.%s is server set", name, field))
+			continue
 		}
 		required[field] = true
 	}
