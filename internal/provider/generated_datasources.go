@@ -904,6 +904,226 @@ var generatedDataSources = []dataSourceDescriptor{
 					MarkdownDescription: "Identifier of the object.",
 					Required:            true,
 				},
+				"channel": schema.SingleNestedAttribute{
+					MarkdownDescription: "Where the alert notification is sent. Create several alerts with the same condition to notify more than one channel.",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"type": schema.StringAttribute{
+							MarkdownDescription: "Variant discriminator.",
+							Computed:            true,
+						},
+						"allow_invalid_certs": schema.BoolAttribute{
+							MarkdownDescription: "Whether to allow invalid SSL certificates",
+							Computed:            true,
+						},
+						"app_token": schema.SingleNestedAttribute{
+							MarkdownDescription: "Token of the Gotify application that posts the message",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"secret": schema.StringAttribute{
+									MarkdownDescription: "Password or secret value",
+									Computed:            true,
+									Sensitive:           true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+						"body": schema.StringAttribute{
+							MarkdownDescription: "The body of the email",
+							Computed:            true,
+						},
+						"channel_ids": schema.SetAttribute{
+							MarkdownDescription: "IDs of the channels the bot was invited to, such as C0123456789",
+							Computed:            true,
+							ElementType:         types.StringType,
+						},
+						"chat_ids": schema.SetAttribute{
+							MarkdownDescription: "Chat IDs, or @username of public channels, the bot posts to",
+							Computed:            true,
+							ElementType:         types.StringType,
+						},
+						"format": schema.StringAttribute{
+							MarkdownDescription: "Payload format expected by the receiving service",
+							Computed:            true,
+						},
+						"from_address": schema.StringAttribute{
+							MarkdownDescription: "The email address of the sender",
+							Computed:            true,
+						},
+						"from_name": schema.StringAttribute{
+							MarkdownDescription: "The name of the sender",
+							Computed:            true,
+						},
+						"gateway_id": schema.StringAttribute{
+							MarkdownDescription: "Gateway that sends the message; a Twilio gateway with an SMS sender, or an HTTP SMS gateway",
+							Computed:            true,
+						},
+						"http_auth": schema.SingleNestedAttribute{
+							MarkdownDescription: "The type of HTTP authentication to use",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"bearer_token": schema.SingleNestedAttribute{
+									MarkdownDescription: "Bearer token for HTTP Bearer Authentication",
+									Computed:            true,
+									Attributes: map[string]schema.Attribute{
+										"type": schema.StringAttribute{
+											MarkdownDescription: "Variant discriminator.",
+											Computed:            true,
+										},
+										"file_path": schema.StringAttribute{
+											MarkdownDescription: "File path to read the secret from",
+											Computed:            true,
+										},
+										"secret": schema.StringAttribute{
+											MarkdownDescription: "Password or secret value",
+											Computed:            true,
+											Sensitive:           true,
+										},
+										"variable_name": schema.StringAttribute{
+											MarkdownDescription: "Environment variable name to read the secret from",
+											Computed:            true,
+										},
+									},
+								},
+								"secret": schema.SingleNestedAttribute{
+									MarkdownDescription: "Password for HTTP Basic Authentication",
+									Computed:            true,
+									Attributes: map[string]schema.Attribute{
+										"type": schema.StringAttribute{
+											MarkdownDescription: "Variant discriminator.",
+											Computed:            true,
+										},
+										"file_path": schema.StringAttribute{
+											MarkdownDescription: "File path to read the secret from",
+											Computed:            true,
+										},
+										"secret": schema.StringAttribute{
+											MarkdownDescription: "Password or secret value",
+											Computed:            true,
+											Sensitive:           true,
+										},
+										"variable_name": schema.StringAttribute{
+											MarkdownDescription: "Environment variable name to read the secret from",
+											Computed:            true,
+										},
+									},
+								},
+								"username": schema.StringAttribute{
+									MarkdownDescription: "Username for HTTP Basic Authentication",
+									Computed:            true,
+								},
+							},
+						},
+						"http_headers": schema.MapAttribute{
+							MarkdownDescription: "Additional headers to include in HTTP requests",
+							Computed:            true,
+							ElementType:         types.StringType,
+						},
+						"message": schema.StringAttribute{
+							MarkdownDescription: "Text of the message",
+							Computed:            true,
+						},
+						"region": schema.StringAttribute{
+							MarkdownDescription: "Region of the PagerDuty account",
+							Computed:            true,
+						},
+						"room_ids": schema.SetAttribute{
+							MarkdownDescription: "Room IDs or aliases the account has joined",
+							Computed:            true,
+							ElementType:         types.StringType,
+						},
+						"routing_key": schema.SingleNestedAttribute{
+							MarkdownDescription: "Integration key of an Events API v2 integration",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"secret": schema.StringAttribute{
+									MarkdownDescription: "Password or secret value",
+									Computed:            true,
+									Sensitive:           true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+						"severity": schema.StringAttribute{
+							MarkdownDescription: "Severity, mapped to the ntfy priority",
+							Computed:            true,
+						},
+						"signature_key": schema.SingleNestedAttribute{
+							MarkdownDescription: "Key that signs the request body with HMAC-SHA256 in the X-Signature header. When empty, requests are not signed.",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"secret": schema.StringAttribute{
+									MarkdownDescription: "Password or secret value",
+									Computed:            true,
+									Sensitive:           true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+						"subject": schema.StringAttribute{
+							MarkdownDescription: "The subject of the email",
+							Computed:            true,
+						},
+						"timeout": schema.Int64Attribute{
+							MarkdownDescription: "Timeout for HTTP requests",
+							Computed:            true,
+						},
+						"title": schema.StringAttribute{
+							MarkdownDescription: "Title of the notification",
+							Computed:            true,
+						},
+						"to": schema.SetAttribute{
+							MarkdownDescription: "The email address of the recipient(s)",
+							Computed:            true,
+							ElementType:         types.StringType,
+						},
+						"topic": schema.StringAttribute{
+							MarkdownDescription: "Topic the notification is published to",
+							Computed:            true,
+						},
+						"url": schema.StringAttribute{
+							MarkdownDescription: "Incoming webhook address",
+							Computed:            true,
+						},
+					},
+				},
 				"condition": schema.SingleNestedAttribute{
 					MarkdownDescription: "The condition that triggers the alert.",
 					Computed:            true,
@@ -927,37 +1147,6 @@ var generatedDataSources = []dataSourceDescriptor{
 									},
 								},
 							},
-						},
-					},
-				},
-				"email_alert": schema.SingleNestedAttribute{
-					MarkdownDescription: "Email notification settings",
-					Computed:            true,
-					Attributes: map[string]schema.Attribute{
-						"type": schema.StringAttribute{
-							MarkdownDescription: "Variant discriminator.",
-							Computed:            true,
-						},
-						"body": schema.StringAttribute{
-							MarkdownDescription: "The body of the email",
-							Computed:            true,
-						},
-						"from_address": schema.StringAttribute{
-							MarkdownDescription: "The email address of the sender",
-							Computed:            true,
-						},
-						"from_name": schema.StringAttribute{
-							MarkdownDescription: "The name of the sender",
-							Computed:            true,
-						},
-						"subject": schema.StringAttribute{
-							MarkdownDescription: "The subject of the email",
-							Computed:            true,
-						},
-						"to": schema.SetAttribute{
-							MarkdownDescription: "The email address of the recipient(s)",
-							Computed:            true,
-							ElementType:         types.StringType,
 						},
 					},
 				},
@@ -4312,6 +4501,97 @@ var generatedDataSources = []dataSourceDescriptor{
 		},
 	},
 	{
+		Name:      "branding",
+		JMAPType:  "x:Branding",
+		Singleton: true,
+		Schema: schema.Schema{
+			MarkdownDescription: "Server-wide branding of the login, RSVP and other public pages and of the emails the server sends. Tenants and domains can override each field unless it is locked. This singleton object always exists: creating the resource adopts the current server settings and destroying it only removes the resource from state.",
+			Attributes: map[string]schema.Attribute{
+				"id": schema.StringAttribute{
+					MarkdownDescription: "Always `singleton`.",
+					Computed:            true,
+				},
+				"accent_color": schema.StringAttribute{
+					MarkdownDescription: "Accent colour of buttons, links and highlights in light mode and in emails. Text on it is black or white, whichever has the higher contrast. Requires an Enterprise license.",
+					Computed:            true,
+				},
+				"accent_color_dark": schema.StringAttribute{
+					MarkdownDescription: "Accent colour in dark mode. When empty, a lighter shade of the light accent is used. Requires an Enterprise license.",
+					Computed:            true,
+				},
+				"color_scheme": schema.StringAttribute{
+					MarkdownDescription: "Colour scheme of the public pages before the visitor picks one Requires an Enterprise license.",
+					Computed:            true,
+				},
+				"cookie_notice": schema.StringAttribute{
+					MarkdownDescription: "Cookie notice shown on the first visit to a public page",
+					Computed:            true,
+				},
+				"corners": schema.StringAttribute{
+					MarkdownDescription: "Corner style of buttons, inputs and cards Requires an Enterprise license.",
+					Computed:            true,
+				},
+				"display_name": schema.StringAttribute{
+					MarkdownDescription: "Name shown in the brand bar, page titles and as the sender name of system emails Requires an Enterprise license.",
+					Computed:            true,
+				},
+				"field_access": schema.MapAttribute{
+					MarkdownDescription: "Who below this level may change each field. A field without an entry keeps the access set above, or at server level can be changed by tenant and domain administrators. A level cannot change the access of a field locked above it. Requires an Enterprise license.",
+					Computed:            true,
+					ElementType:         types.StringType,
+				},
+				"font": schema.StringAttribute{
+					MarkdownDescription: "Typeface of the public pages. Emails always use the system typeface. Requires an Enterprise license.",
+					Computed:            true,
+				},
+				"footer_text": schema.StringAttribute{
+					MarkdownDescription: "Short text shown in the footer of public pages and emails, such as the company name and registration number",
+					Computed:            true,
+				},
+				"hide_powered_by": schema.BoolAttribute{
+					MarkdownDescription: "Hide the Powered by Stalwart footer Requires an Enterprise license.",
+					Computed:            true,
+				},
+				"icon": schema.StringAttribute{
+					MarkdownDescription: "URL or base64-encoded square PNG used as the favicon and as the logo in emails, at least 128x128 pixels and up to 64 KB. When empty, it is derived from the logo on pages and the built-in icon is used in emails. Requires an Enterprise license.",
+					Computed:            true,
+				},
+				"links": schema.ListNestedAttribute{
+					MarkdownDescription: "Links shown in the footer and about page of public pages and in email footers, such as the privacy notice, imprint, terms or support. When empty, the links of the level above are used.",
+					Computed:            true,
+					NestedObject: schema.NestedAttributeObject{
+						Attributes: map[string]schema.Attribute{
+							"kind": schema.StringAttribute{
+								MarkdownDescription: "What the link points to; decides its default label and where it is shown",
+								Computed:            true,
+							},
+							"label": schema.StringAttribute{
+								MarkdownDescription: "Label shown to visitors. When empty, the default label of the kind is used.",
+								Computed:            true,
+							},
+							"text": schema.StringAttribute{
+								MarkdownDescription: "Text shown on the public about page instead of, or in addition to, the link",
+								Computed:            true,
+							},
+							"url": schema.StringAttribute{
+								MarkdownDescription: "Address of the page. Use mailto: for contact addresses. A link needs an address, a text or both.",
+								Computed:            true,
+							},
+						},
+					},
+				},
+				"logo": schema.StringAttribute{
+					MarkdownDescription: "URL or base64-encoded logo for light backgrounds (PNG, JPEG, WebP or SVG, up to 256 KB) Requires an Enterprise license.",
+					Computed:            true,
+				},
+				"logo_dark": schema.StringAttribute{
+					MarkdownDescription: "URL or base64-encoded logo for dark backgrounds. When empty, the light logo is used. Requires an Enterprise license.",
+					Computed:            true,
+				},
+			},
+		},
+	},
+	{
 		Name:      "cache",
 		JMAPType:  "x:Cache",
 		Singleton: true,
@@ -5370,10 +5650,6 @@ var generatedDataSources = []dataSourceDescriptor{
 					MarkdownDescription: "Specifies the minimum interval for calendar alarms, ensuring that alarms are not triggered too frequently",
 					Computed:            true,
 				},
-				"template": schema.StringAttribute{
-					MarkdownDescription: "Specifies the HTML template used for rendering calendar alarm e-mails, allowing customization of the alarm notification format Requires an Enterprise license.",
-					Computed:            true,
-				},
 			},
 		},
 	},
@@ -5392,10 +5668,6 @@ var generatedDataSources = []dataSourceDescriptor{
 					MarkdownDescription: "Automatically adds incoming invitations to the user's calendar.",
 					Computed:            true,
 				},
-				"email_template": schema.StringAttribute{
-					MarkdownDescription: "Specifies the HTML template used for rendering iMIP invitations. Requires an Enterprise license.",
-					Computed:            true,
-				},
 				"enable": schema.BoolAttribute{
 					MarkdownDescription: "Enables the scheduling features for calendar events, allowing users to send and receive invitations",
 					Computed:            true,
@@ -5406,10 +5678,6 @@ var generatedDataSources = []dataSourceDescriptor{
 				},
 				"http_rsvp_link_expiry": schema.Int64Attribute{
 					MarkdownDescription: "Sets the expiration duration for HTTP RSVP links, after which they will no longer be valid.",
-					Computed:            true,
-				},
-				"http_rsvp_template": schema.StringAttribute{
-					MarkdownDescription: "Replaces the built-in HTTP RSVP page. The document is served verbatim and is responsible for calling the /api/calendar/rsvp endpoint itself. Requires an Enterprise license.",
 					Computed:            true,
 				},
 				"http_rsvp_url": schema.StringAttribute{
@@ -14067,6 +14335,84 @@ var generatedDataSources = []dataSourceDescriptor{
 					MarkdownDescription: "Whether external SCIM clients may provision accounts in this domain. When enabled, SCIM becomes authoritative for accounts in this domain and just-in-time directory provisioning no longer modifies them Requires an Enterprise license.",
 					Computed:            true,
 				},
+				"branding": schema.SingleNestedAttribute{
+					MarkdownDescription: "Branding of this domain's login and public pages and of the emails of its accounts; empty fields use the tenant and server branding",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"accent_color": schema.StringAttribute{
+							MarkdownDescription: "Accent colour of buttons, links and highlights in light mode and in emails. Text on it is black or white, whichever has the higher contrast. Requires an Enterprise license.",
+							Computed:            true,
+						},
+						"accent_color_dark": schema.StringAttribute{
+							MarkdownDescription: "Accent colour in dark mode. When empty, a lighter shade of the light accent is used. Requires an Enterprise license.",
+							Computed:            true,
+						},
+						"color_scheme": schema.StringAttribute{
+							MarkdownDescription: "Colour scheme of the public pages before the visitor picks one Requires an Enterprise license.",
+							Computed:            true,
+						},
+						"cookie_notice": schema.StringAttribute{
+							MarkdownDescription: "Cookie notice shown on the first visit to a public page",
+							Computed:            true,
+						},
+						"corners": schema.StringAttribute{
+							MarkdownDescription: "Corner style of buttons, inputs and cards Requires an Enterprise license.",
+							Computed:            true,
+						},
+						"display_name": schema.StringAttribute{
+							MarkdownDescription: "Name shown in the brand bar, page titles and as the sender name of system emails Requires an Enterprise license.",
+							Computed:            true,
+						},
+						"font": schema.StringAttribute{
+							MarkdownDescription: "Typeface of the public pages. Emails always use the system typeface. Requires an Enterprise license.",
+							Computed:            true,
+						},
+						"footer_text": schema.StringAttribute{
+							MarkdownDescription: "Short text shown in the footer of public pages and emails, such as the company name and registration number",
+							Computed:            true,
+						},
+						"hide_powered_by": schema.BoolAttribute{
+							MarkdownDescription: "Hide the Powered by Stalwart footer Requires an Enterprise license.",
+							Computed:            true,
+						},
+						"icon": schema.StringAttribute{
+							MarkdownDescription: "URL or base64-encoded square PNG used as the favicon and as the logo in emails, at least 128x128 pixels and up to 64 KB. When empty, it is derived from the logo on pages and the built-in icon is used in emails. Requires an Enterprise license.",
+							Computed:            true,
+						},
+						"links": schema.ListNestedAttribute{
+							MarkdownDescription: "Links shown in the footer and about page of public pages and in email footers, such as the privacy notice, imprint, terms or support. When empty, the links of the level above are used.",
+							Computed:            true,
+							NestedObject: schema.NestedAttributeObject{
+								Attributes: map[string]schema.Attribute{
+									"kind": schema.StringAttribute{
+										MarkdownDescription: "What the link points to; decides its default label and where it is shown",
+										Computed:            true,
+									},
+									"label": schema.StringAttribute{
+										MarkdownDescription: "Label shown to visitors. When empty, the default label of the kind is used.",
+										Computed:            true,
+									},
+									"text": schema.StringAttribute{
+										MarkdownDescription: "Text shown on the public about page instead of, or in addition to, the link",
+										Computed:            true,
+									},
+									"url": schema.StringAttribute{
+										MarkdownDescription: "Address of the page. Use mailto: for contact addresses. A link needs an address, a text or both.",
+										Computed:            true,
+									},
+								},
+							},
+						},
+						"logo": schema.StringAttribute{
+							MarkdownDescription: "URL or base64-encoded logo for light backgrounds (PNG, JPEG, WebP or SVG, up to 256 KB) Requires an Enterprise license.",
+							Computed:            true,
+						},
+						"logo_dark": schema.StringAttribute{
+							MarkdownDescription: "URL or base64-encoded logo for dark backgrounds. When empty, the light logo is used. Requires an Enterprise license.",
+							Computed:            true,
+						},
+					},
+				},
 				"catch_all_address": schema.StringAttribute{
 					MarkdownDescription: "Catch-all email address that receives messages addressed to unknown local recipients",
 					Computed:            true,
@@ -14170,10 +14516,6 @@ var generatedDataSources = []dataSourceDescriptor{
 				},
 				"enable": schema.BoolAttribute{
 					MarkdownDescription: "Whether this domain is enabled",
-					Computed:            true,
-				},
-				"logo": schema.StringAttribute{
-					MarkdownDescription: "URL or base64-encoded image representing the domain Requires an Enterprise license.",
 					Computed:            true,
 				},
 				"member_tenant_id": schema.StringAttribute{
@@ -14564,7 +14906,7 @@ var generatedDataSources = []dataSourceDescriptor{
 		JMAPType:  "x:Enterprise",
 		Singleton: true,
 		Schema: schema.Schema{
-			MarkdownDescription: "Configures enterprise licensing and branding settings. This singleton object always exists: creating the resource adopts the current server settings and destroying it only removes the resource from state.",
+			MarkdownDescription: "Configures enterprise licensing. This singleton object always exists: creating the resource adopts the current server settings and destroying it only removes the resource from state.",
 			Attributes: map[string]schema.Attribute{
 				"id": schema.StringAttribute{
 					MarkdownDescription: "Always `singleton`.",
@@ -14615,10 +14957,6 @@ var generatedDataSources = []dataSourceDescriptor{
 							Computed:            true,
 						},
 					},
-				},
-				"logo": schema.StringAttribute{
-					MarkdownDescription: "URL or base64-encoded image used as the default logo in the Webadmin interface Requires an Enterprise license.",
-					Computed:            true,
 				},
 			},
 		},
@@ -16610,6 +16948,495 @@ var generatedDataSources = []dataSourceDescriptor{
 		Plural:   true,
 		Schema: schema.Schema{
 			MarkdownDescription: "Lists the identifiers of all `x:MemoryLookupKey` objects on the server.",
+			Attributes: map[string]schema.Attribute{
+				"ids": schema.SetAttribute{
+					MarkdownDescription: "Identifiers of all objects of this type.",
+					Computed:            true,
+					ElementType:         types.StringType,
+				},
+			},
+		},
+	},
+	{
+		Name:     "messaging_gateway_http",
+		JMAPType: "x:MessagingGateway",
+		Variant:  "Http",
+		Schema: schema.Schema{
+			MarkdownDescription: "Defines an account that sends text and chat messages, used by alert channels. Reads the SMS over HTTP API variant. Requires an Enterprise license.",
+			Attributes: map[string]schema.Attribute{
+				"id": schema.StringAttribute{
+					MarkdownDescription: "Identifier of the object.",
+					Required:            true,
+				},
+				"allow_invalid_certs": schema.BoolAttribute{
+					MarkdownDescription: "Whether to allow invalid SSL certificates",
+					Computed:            true,
+				},
+				"body_template": schema.StringAttribute{
+					MarkdownDescription: "Request body sent for each message",
+					Computed:            true,
+				},
+				"description": schema.StringAttribute{
+					MarkdownDescription: "Short description of the gateway",
+					Computed:            true,
+				},
+				"enable": schema.BoolAttribute{
+					MarkdownDescription: "Whether the gateway sends messages",
+					Computed:            true,
+				},
+				"encoding": schema.StringAttribute{
+					MarkdownDescription: "Encoding of the request body, which sets the Content-Type header and how the values are escaped",
+					Computed:            true,
+				},
+				"http_auth": schema.SingleNestedAttribute{
+					MarkdownDescription: "The type of HTTP authentication to use",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"type": schema.StringAttribute{
+							MarkdownDescription: "Variant discriminator.",
+							Computed:            true,
+						},
+						"bearer_token": schema.SingleNestedAttribute{
+							MarkdownDescription: "Bearer token for HTTP Bearer Authentication",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"secret": schema.StringAttribute{
+									MarkdownDescription: "Password or secret value",
+									Computed:            true,
+									Sensitive:           true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+						"secret": schema.SingleNestedAttribute{
+							MarkdownDescription: "Password for HTTP Basic Authentication",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"secret": schema.StringAttribute{
+									MarkdownDescription: "Password or secret value",
+									Computed:            true,
+									Sensitive:           true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+						"username": schema.StringAttribute{
+							MarkdownDescription: "Username for HTTP Basic Authentication",
+							Computed:            true,
+						},
+					},
+				},
+				"http_headers": schema.MapAttribute{
+					MarkdownDescription: "Additional headers to include in HTTP requests",
+					Computed:            true,
+					ElementType:         types.StringType,
+				},
+				"rate_limit": schema.SingleNestedAttribute{
+					MarkdownDescription: "Maximum messages sent through the gateway within the rate period",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"count": schema.Int64Attribute{
+							MarkdownDescription: "Count",
+							Computed:            true,
+						},
+						"period": schema.Int64Attribute{
+							MarkdownDescription: "Period",
+							Computed:            true,
+						},
+					},
+				},
+				"sender": schema.StringAttribute{
+					MarkdownDescription: "Sender name or number passed as {sender}",
+					Computed:            true,
+				},
+				"timeout": schema.Int64Attribute{
+					MarkdownDescription: "Timeout for HTTP requests",
+					Computed:            true,
+				},
+				"url": schema.StringAttribute{
+					MarkdownDescription: "Endpoint that sends a message",
+					Computed:            true,
+				},
+			},
+		},
+	},
+	{
+		Name:     "messaging_gateway_matrix",
+		JMAPType: "x:MessagingGateway",
+		Variant:  "Matrix",
+		Schema: schema.Schema{
+			MarkdownDescription: "Defines an account that sends text and chat messages, used by alert channels. Reads the Matrix account variant. Requires an Enterprise license.",
+			Attributes: map[string]schema.Attribute{
+				"id": schema.StringAttribute{
+					MarkdownDescription: "Identifier of the object.",
+					Required:            true,
+				},
+				"access_token": schema.SingleNestedAttribute{
+					MarkdownDescription: "Access token of the account. It must not expire: use a personal or compatibility token, as homeservers with an OAuth (MAS) login issue short-lived tokens.",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"type": schema.StringAttribute{
+							MarkdownDescription: "Variant discriminator.",
+							Computed:            true,
+						},
+						"file_path": schema.StringAttribute{
+							MarkdownDescription: "File path to read the secret from",
+							Computed:            true,
+						},
+						"secret": schema.StringAttribute{
+							MarkdownDescription: "Password or secret value",
+							Computed:            true,
+							Sensitive:           true,
+						},
+						"variable_name": schema.StringAttribute{
+							MarkdownDescription: "Environment variable name to read the secret from",
+							Computed:            true,
+						},
+					},
+				},
+				"description": schema.StringAttribute{
+					MarkdownDescription: "Short description of the gateway",
+					Computed:            true,
+				},
+				"enable": schema.BoolAttribute{
+					MarkdownDescription: "Whether the gateway sends messages",
+					Computed:            true,
+				},
+				"homeserver_url": schema.StringAttribute{
+					MarkdownDescription: "Address of the account's homeserver",
+					Computed:            true,
+				},
+				"rate_limit": schema.SingleNestedAttribute{
+					MarkdownDescription: "Maximum messages sent through the gateway within the rate period",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"count": schema.Int64Attribute{
+							MarkdownDescription: "Count",
+							Computed:            true,
+						},
+						"period": schema.Int64Attribute{
+							MarkdownDescription: "Period",
+							Computed:            true,
+						},
+					},
+				},
+			},
+		},
+	},
+	{
+		Name:     "messaging_gateway_slack",
+		JMAPType: "x:MessagingGateway",
+		Variant:  "Slack",
+		Schema: schema.Schema{
+			MarkdownDescription: "Defines an account that sends text and chat messages, used by alert channels. Reads the Slack app variant. Requires an Enterprise license.",
+			Attributes: map[string]schema.Attribute{
+				"id": schema.StringAttribute{
+					MarkdownDescription: "Identifier of the object.",
+					Required:            true,
+				},
+				"api_url": schema.StringAttribute{
+					MarkdownDescription: "Address of the Slack Web API",
+					Computed:            true,
+				},
+				"bot_token": schema.SingleNestedAttribute{
+					MarkdownDescription: "Bot user OAuth token (xoxb-) of the app",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"type": schema.StringAttribute{
+							MarkdownDescription: "Variant discriminator.",
+							Computed:            true,
+						},
+						"file_path": schema.StringAttribute{
+							MarkdownDescription: "File path to read the secret from",
+							Computed:            true,
+						},
+						"secret": schema.StringAttribute{
+							MarkdownDescription: "Password or secret value",
+							Computed:            true,
+							Sensitive:           true,
+						},
+						"variable_name": schema.StringAttribute{
+							MarkdownDescription: "Environment variable name to read the secret from",
+							Computed:            true,
+						},
+					},
+				},
+				"description": schema.StringAttribute{
+					MarkdownDescription: "Short description of the gateway",
+					Computed:            true,
+				},
+				"enable": schema.BoolAttribute{
+					MarkdownDescription: "Whether the gateway sends messages",
+					Computed:            true,
+				},
+				"rate_limit": schema.SingleNestedAttribute{
+					MarkdownDescription: "Maximum messages sent through the gateway within the rate period",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"count": schema.Int64Attribute{
+							MarkdownDescription: "Count",
+							Computed:            true,
+						},
+						"period": schema.Int64Attribute{
+							MarkdownDescription: "Period",
+							Computed:            true,
+						},
+					},
+				},
+			},
+		},
+	},
+	{
+		Name:     "messaging_gateway_telegram",
+		JMAPType: "x:MessagingGateway",
+		Variant:  "Telegram",
+		Schema: schema.Schema{
+			MarkdownDescription: "Defines an account that sends text and chat messages, used by alert channels. Reads the Telegram bot variant. Requires an Enterprise license.",
+			Attributes: map[string]schema.Attribute{
+				"id": schema.StringAttribute{
+					MarkdownDescription: "Identifier of the object.",
+					Required:            true,
+				},
+				"api_url": schema.StringAttribute{
+					MarkdownDescription: "Address of the Bot API server",
+					Computed:            true,
+				},
+				"bot_token": schema.SingleNestedAttribute{
+					MarkdownDescription: "Bot token issued by @BotFather",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"type": schema.StringAttribute{
+							MarkdownDescription: "Variant discriminator.",
+							Computed:            true,
+						},
+						"file_path": schema.StringAttribute{
+							MarkdownDescription: "File path to read the secret from",
+							Computed:            true,
+						},
+						"secret": schema.StringAttribute{
+							MarkdownDescription: "Password or secret value",
+							Computed:            true,
+							Sensitive:           true,
+						},
+						"variable_name": schema.StringAttribute{
+							MarkdownDescription: "Environment variable name to read the secret from",
+							Computed:            true,
+						},
+					},
+				},
+				"description": schema.StringAttribute{
+					MarkdownDescription: "Short description of the gateway",
+					Computed:            true,
+				},
+				"enable": schema.BoolAttribute{
+					MarkdownDescription: "Whether the gateway sends messages",
+					Computed:            true,
+				},
+				"rate_limit": schema.SingleNestedAttribute{
+					MarkdownDescription: "Maximum messages sent through the gateway within the rate period",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"count": schema.Int64Attribute{
+							MarkdownDescription: "Count",
+							Computed:            true,
+						},
+						"period": schema.Int64Attribute{
+							MarkdownDescription: "Period",
+							Computed:            true,
+						},
+					},
+				},
+			},
+		},
+	},
+	{
+		Name:     "messaging_gateway_twilio",
+		JMAPType: "x:MessagingGateway",
+		Variant:  "Twilio",
+		Schema: schema.Schema{
+			MarkdownDescription: "Defines an account that sends text and chat messages, used by alert channels. Reads the Twilio (SMS and WhatsApp) variant. Requires an Enterprise license.",
+			Attributes: map[string]schema.Attribute{
+				"id": schema.StringAttribute{
+					MarkdownDescription: "Identifier of the object.",
+					Required:            true,
+				},
+				"account_sid": schema.StringAttribute{
+					MarkdownDescription: "Account SID",
+					Computed:            true,
+				},
+				"auth_token": schema.SingleNestedAttribute{
+					MarkdownDescription: "Auth token",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"type": schema.StringAttribute{
+							MarkdownDescription: "Variant discriminator.",
+							Computed:            true,
+						},
+						"file_path": schema.StringAttribute{
+							MarkdownDescription: "File path to read the secret from",
+							Computed:            true,
+						},
+						"secret": schema.StringAttribute{
+							MarkdownDescription: "Password or secret value",
+							Computed:            true,
+							Sensitive:           true,
+						},
+						"variable_name": schema.StringAttribute{
+							MarkdownDescription: "Environment variable name to read the secret from",
+							Computed:            true,
+						},
+					},
+				},
+				"description": schema.StringAttribute{
+					MarkdownDescription: "Short description of the gateway",
+					Computed:            true,
+				},
+				"enable": schema.BoolAttribute{
+					MarkdownDescription: "Whether the gateway sends messages",
+					Computed:            true,
+				},
+				"rate_limit": schema.SingleNestedAttribute{
+					MarkdownDescription: "Maximum messages sent through the gateway within the rate period",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"count": schema.Int64Attribute{
+							MarkdownDescription: "Count",
+							Computed:            true,
+						},
+						"period": schema.Int64Attribute{
+							MarkdownDescription: "Period",
+							Computed:            true,
+						},
+					},
+				},
+				"sender": schema.StringAttribute{
+					MarkdownDescription: "SMS sender: a phone number in E.164 format or a messaging service SID. When empty, the gateway does not send SMS.",
+					Computed:            true,
+				},
+				"whats_app": schema.SingleNestedAttribute{
+					MarkdownDescription: "WhatsApp sending through Twilio",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"type": schema.StringAttribute{
+							MarkdownDescription: "Variant discriminator.",
+							Computed:            true,
+						},
+						"content_sid": schema.StringAttribute{
+							MarkdownDescription: "Content SID (HX followed by 32 characters) of an approved WhatsApp template with one variable, such as \"Stalwart alert: {{1}}\". Use the utility category: Meta may recategorize or pause templates that read as promotional.",
+							Computed:            true,
+						},
+						"sender": schema.StringAttribute{
+							MarkdownDescription: "WhatsApp sender: a WhatsApp-enabled phone number in E.164 format",
+							Computed:            true,
+						},
+					},
+				},
+			},
+		},
+	},
+	{
+		Name:     "messaging_gateway_whats_app",
+		JMAPType: "x:MessagingGateway",
+		Variant:  "WhatsApp",
+		Schema: schema.Schema{
+			MarkdownDescription: "Defines an account that sends text and chat messages, used by alert channels. Reads the WhatsApp Cloud API variant. Requires an Enterprise license.",
+			Attributes: map[string]schema.Attribute{
+				"id": schema.StringAttribute{
+					MarkdownDescription: "Identifier of the object.",
+					Required:            true,
+				},
+				"access_token": schema.SingleNestedAttribute{
+					MarkdownDescription: "Permanent access token of a system user with the whatsapp_business_messaging permission",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"type": schema.StringAttribute{
+							MarkdownDescription: "Variant discriminator.",
+							Computed:            true,
+						},
+						"file_path": schema.StringAttribute{
+							MarkdownDescription: "File path to read the secret from",
+							Computed:            true,
+						},
+						"secret": schema.StringAttribute{
+							MarkdownDescription: "Password or secret value",
+							Computed:            true,
+							Sensitive:           true,
+						},
+						"variable_name": schema.StringAttribute{
+							MarkdownDescription: "Environment variable name to read the secret from",
+							Computed:            true,
+						},
+					},
+				},
+				"api_url": schema.StringAttribute{
+					MarkdownDescription: "Address of the Graph API, without a version; the server adds the Graph API version it was built for",
+					Computed:            true,
+				},
+				"description": schema.StringAttribute{
+					MarkdownDescription: "Short description of the gateway",
+					Computed:            true,
+				},
+				"enable": schema.BoolAttribute{
+					MarkdownDescription: "Whether the gateway sends messages",
+					Computed:            true,
+				},
+				"phone_number_id": schema.StringAttribute{
+					MarkdownDescription: "Phone number ID from the WhatsApp Manager",
+					Computed:            true,
+				},
+				"rate_limit": schema.SingleNestedAttribute{
+					MarkdownDescription: "Maximum messages sent through the gateway within the rate period",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"count": schema.Int64Attribute{
+							MarkdownDescription: "Count",
+							Computed:            true,
+						},
+						"period": schema.Int64Attribute{
+							MarkdownDescription: "Period",
+							Computed:            true,
+						},
+					},
+				},
+				"template_language": schema.StringAttribute{
+					MarkdownDescription: "Language code the template is approved in, such as en_US or pt_PT",
+					Computed:            true,
+				},
+				"template_name": schema.StringAttribute{
+					MarkdownDescription: "Name of an approved template, such as stalwart_alert, whose body has one positional parameter, such as \"Stalwart alert: {{1}}\". Use the utility category: Meta may recategorize or pause templates that read as promotional.",
+					Computed:            true,
+				},
+			},
+		},
+	},
+	{
+		Name:     "messaging_gateways",
+		JMAPType: "x:MessagingGateway",
+		Plural:   true,
+		Schema: schema.Schema{
+			MarkdownDescription: "Lists the identifiers of all `x:MessagingGateway` objects on the server.",
 			Attributes: map[string]schema.Attribute{
 				"ids": schema.SetAttribute{
 					MarkdownDescription: "Identifiers of all objects of this type.",
@@ -24770,12 +25597,91 @@ var generatedDataSources = []dataSourceDescriptor{
 					Optional:            true,
 					Computed:            true,
 				},
+				"branding": schema.SingleNestedAttribute{
+					MarkdownDescription: "Branding of the tenant's login and public pages and of its emails; empty fields use the server branding",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"accent_color": schema.StringAttribute{
+							MarkdownDescription: "Accent colour of buttons, links and highlights in light mode and in emails. Text on it is black or white, whichever has the higher contrast. Requires an Enterprise license.",
+							Computed:            true,
+						},
+						"accent_color_dark": schema.StringAttribute{
+							MarkdownDescription: "Accent colour in dark mode. When empty, a lighter shade of the light accent is used. Requires an Enterprise license.",
+							Computed:            true,
+						},
+						"color_scheme": schema.StringAttribute{
+							MarkdownDescription: "Colour scheme of the public pages before the visitor picks one Requires an Enterprise license.",
+							Computed:            true,
+						},
+						"cookie_notice": schema.StringAttribute{
+							MarkdownDescription: "Cookie notice shown on the first visit to a public page",
+							Computed:            true,
+						},
+						"corners": schema.StringAttribute{
+							MarkdownDescription: "Corner style of buttons, inputs and cards Requires an Enterprise license.",
+							Computed:            true,
+						},
+						"display_name": schema.StringAttribute{
+							MarkdownDescription: "Name shown in the brand bar, page titles and as the sender name of system emails Requires an Enterprise license.",
+							Computed:            true,
+						},
+						"field_access": schema.MapAttribute{
+							MarkdownDescription: "Who below this level may change each field. A field without an entry keeps the access set above, or at server level can be changed by tenant and domain administrators. A level cannot change the access of a field locked above it. Requires an Enterprise license.",
+							Computed:            true,
+							ElementType:         types.StringType,
+						},
+						"font": schema.StringAttribute{
+							MarkdownDescription: "Typeface of the public pages. Emails always use the system typeface. Requires an Enterprise license.",
+							Computed:            true,
+						},
+						"footer_text": schema.StringAttribute{
+							MarkdownDescription: "Short text shown in the footer of public pages and emails, such as the company name and registration number",
+							Computed:            true,
+						},
+						"hide_powered_by": schema.BoolAttribute{
+							MarkdownDescription: "Hide the Powered by Stalwart footer Requires an Enterprise license.",
+							Computed:            true,
+						},
+						"icon": schema.StringAttribute{
+							MarkdownDescription: "URL or base64-encoded square PNG used as the favicon and as the logo in emails, at least 128x128 pixels and up to 64 KB. When empty, it is derived from the logo on pages and the built-in icon is used in emails. Requires an Enterprise license.",
+							Computed:            true,
+						},
+						"links": schema.ListNestedAttribute{
+							MarkdownDescription: "Links shown in the footer and about page of public pages and in email footers, such as the privacy notice, imprint, terms or support. When empty, the links of the level above are used.",
+							Computed:            true,
+							NestedObject: schema.NestedAttributeObject{
+								Attributes: map[string]schema.Attribute{
+									"kind": schema.StringAttribute{
+										MarkdownDescription: "What the link points to; decides its default label and where it is shown",
+										Computed:            true,
+									},
+									"label": schema.StringAttribute{
+										MarkdownDescription: "Label shown to visitors. When empty, the default label of the kind is used.",
+										Computed:            true,
+									},
+									"text": schema.StringAttribute{
+										MarkdownDescription: "Text shown on the public about page instead of, or in addition to, the link",
+										Computed:            true,
+									},
+									"url": schema.StringAttribute{
+										MarkdownDescription: "Address of the page. Use mailto: for contact addresses. A link needs an address, a text or both.",
+										Computed:            true,
+									},
+								},
+							},
+						},
+						"logo": schema.StringAttribute{
+							MarkdownDescription: "URL or base64-encoded logo for light backgrounds (PNG, JPEG, WebP or SVG, up to 256 KB) Requires an Enterprise license.",
+							Computed:            true,
+						},
+						"logo_dark": schema.StringAttribute{
+							MarkdownDescription: "URL or base64-encoded logo for dark backgrounds. When empty, the light logo is used. Requires an Enterprise license.",
+							Computed:            true,
+						},
+					},
+				},
 				"created_at": schema.StringAttribute{
 					MarkdownDescription: "Creation date of the tenant",
-					Computed:            true,
-				},
-				"logo": schema.StringAttribute{
-					MarkdownDescription: "URL or base64-encoded image representing the tenant",
 					Computed:            true,
 				},
 				"name": schema.StringAttribute{
