@@ -37,5 +37,6 @@ provider "stalwart" {
 - `endpoint` (String) Base URL of the Stalwart server, for example `https://mail.example.com`. Falls back to the `STALWART_URL` environment variable.
 - `insecure` (Boolean) Skip TLS certificate verification. Defaults to `false`.
 - `password` (String, Sensitive) Password for basic authentication. Falls back to the `STALWART_PASSWORD` environment variable.
+- `schema_check` (String) What to do when the server's management schema (`GET /api/schema`) differs from the one this provider build was generated from: `error` (default) stops, `warn` continues with a warning, `off` skips the check. A different schema means a different Stalwart version, whose objects may have fields this build does not know or still sends. Falls back to the `STALWART_SCHEMA_CHECK` environment variable.
 - `token` (String, Sensitive) Bearer token, mutually exclusive with `username` and `password`. Falls back to the `STALWART_TOKEN` environment variable.
 - `username` (String) Username for basic authentication. Falls back to the `STALWART_USER` environment variable.

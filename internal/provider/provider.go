@@ -2,16 +2,22 @@ package provider
 
 import (
 	"context"
+	"fmt"
 	"os"
+
+	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+	"github.com/hashicorp/terraform-plugin-framework/diag"
 
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/provider"
 	"github.com/hashicorp/terraform-plugin-framework/provider/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
+	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
 	"github.com/tahacodes/terraform-provider-stalwart/internal/client"
+	"github.com/tahacodes/terraform-provider-stalwart/internal/schemahash"
 )
 
 var _ provider.Provider = (*stalwartProvider)(nil)
@@ -21,12 +27,13 @@ type stalwartProvider struct {
 }
 
 type providerModel struct {
-	Endpoint   types.String `tfsdk:"endpoint"`
-	Username   types.String `tfsdk:"username"`
-	Password   types.String `tfsdk:"password"`
-	Token      types.String `tfsdk:"token"`
-	Insecure   types.Bool   `tfsdk:"insecure"`
-	AutoReload types.Bool   `tfsdk:"auto_reload"`
+	Endpoint    types.String `tfsdk:"endpoint"`
+	Username    types.String `tfsdk:"username"`
+	Password    types.String `tfsdk:"password"`
+	Token       types.String `tfsdk:"token"`
+	Insecure    types.Bool   `tfsdk:"insecure"`
+	AutoReload  types.Bool   `tfsdk:"auto_reload"`
+	SchemaCheck types.String `tfsdk:"schema_check"`
 }
 
 func New(version string) func() provider.Provider {
@@ -65,6 +72,11 @@ func (p *stalwartProvider) Schema(_ context.Context, _ provider.SchemaRequest, r
 			"insecure": schema.BoolAttribute{
 				MarkdownDescription: "Skip TLS certificate verification. Defaults to `false`.",
 				Optional:            true,
+			},
+			"schema_check": schema.StringAttribute{
+				MarkdownDescription: "What to do when the server's management schema (`GET /api/schema`) differs from the one this provider build was generated from: `error` (default) stops, `warn` continues with a warning, `off` skips the check. A different schema means a different Stalwart version, whose objects may have fields this build does not know or still sends. Falls back to the `STALWART_SCHEMA_CHECK` environment variable.",
+				Optional:            true,
+				Validators:          []validator.String{stringvalidator.OneOf("error", "warn", "off")},
 			},
 			"auto_reload": schema.BoolAttribute{
 				MarkdownDescription: "Reload the server configuration after applying changes to settings resources, so changes take effect immediately. Directory-backed resources such as users, domains and roles never need a reload. Defaults to `true`.",
@@ -124,8 +136,46 @@ func (p *stalwartProvider) Configure(ctx context.Context, req provider.Configure
 		return
 	}
 
+	mode := stringOrEnv(config.SchemaCheck, "STALWART_SCHEMA_CHECK")
+	if mode == "" {
+		mode = "error"
+	}
+	if mode != "off" {
+		checkSchema(ctx, c, mode, &resp.Diagnostics)
+		if resp.Diagnostics.HasError() {
+			return
+		}
+	}
+
 	resp.ResourceData = c
 	resp.DataSourceData = c
+}
+
+// checkSchema compares the server's schema with the one this build was
+// generated from and reports a mismatch as an error or a warning.
+func checkSchema(ctx context.Context, c *client.Client, mode string, diags *diag.Diagnostics) {
+	add := diags.AddError
+	if mode == "warn" {
+		add = diags.AddWarning
+	}
+
+	raw, err := c.Schema(ctx)
+	if err != nil {
+		add("Unable to verify the Stalwart schema", err.Error()+"\n\nSet schema_check = \"off\" to skip this check.")
+		return
+	}
+	sum, err := schemahash.Sum(raw)
+	if err != nil {
+		add("Unable to verify the Stalwart schema", err.Error())
+		return
+	}
+	if sum != generatedSchemaSHA256 {
+		add("Stalwart schema mismatch", fmt.Sprintf(
+			"This provider build was generated from the Stalwart %s schema (sha256 %s), but the server publishes a different one (sha256 %s). "+
+				"The server most likely runs another Stalwart version. Use the provider release for that version, "+
+				"or set schema_check = \"warn\" to continue knowingly.",
+			generatedSchemaVersion, generatedSchemaSHA256[:12], sum[:12]))
+	}
 }
 
 func (p *stalwartProvider) Resources(_ context.Context) []func() resource.Resource {

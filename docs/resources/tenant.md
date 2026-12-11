@@ -24,7 +24,7 @@ resource "stalwart_tenant" "acme" {
 
 ### Required
 
-- `name` (String) Name of the tenant
+- `name` (String) Name of the tenant, unique across the server
 
 ### Optional
 

@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-IMAGE="${STALWART_IMAGE:-stalwartlabs/stalwart:v1.0.3}"
+# Default: the Stalwart version the provider was generated from.
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+VERSION="$(sed -n 's/^[[:space:]]*generatedSchemaVersion = "\(.*\)"/\1/p' "${ROOT}/internal/provider/generated.go")"
+IMAGE="${STALWART_IMAGE:-stalwartlabs/stalwart:${VERSION:?cannot read generatedSchemaVersion}}"
 NAME="${STALWART_CONTAINER:-stalwart-acc}"
 PORT="${STALWART_PORT:-18080}"
 ADMIN_USER="admin"

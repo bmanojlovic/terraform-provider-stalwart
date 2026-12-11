@@ -33193,3 +33193,10 @@ var generatedResources = []resourceDescriptor{
 		},
 	},
 }
+
+// Schema this file was generated from; the provider compares it with the
+// server's GET /api/schema at configure time (see schema_check).
+const (
+	generatedSchemaVersion = "v1.2.3"
+	generatedSchemaSHA256  = "708277d2ec2c419a379fee90efaf48b3b5197e22f6e8d291ff5755275ed0ccb3"
+)

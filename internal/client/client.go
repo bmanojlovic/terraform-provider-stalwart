@@ -453,3 +453,29 @@ func apiPath(advertised string) string {
 
 	return "/" + strings.Trim(advertised, "/")
 }
+
+// Schema returns the server's management schema (GET /api/schema), the
+// document the provider's resources were generated from.
+func (c *Client) Schema(ctx context.Context) ([]byte, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.endpoint+"/api/schema", nil)
+	if err != nil {
+		return nil, err
+	}
+	c.authenticate(req)
+
+	resp, err := c.http.Do(req)
+	if err != nil {
+		return nil, fmt.Errorf("fetching schema: %w", err)
+	}
+	defer func() { _ = resp.Body.Close() }()
+
+	body, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return nil, err
+	}
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("schema request returned %d: %s", resp.StatusCode, truncate(body))
+	}
+
+	return body, nil
+}

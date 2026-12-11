@@ -5,8 +5,11 @@ import (
 	"fmt"
 	"go/format"
 	"os"
+	"path/filepath"
 	"sort"
 	"strings"
+
+	"github.com/tahacodes/terraform-provider-stalwart/internal/schemahash"
 )
 
 type resourceTarget struct {
@@ -186,6 +189,20 @@ func main() {
 	if err != nil {
 		fail(err)
 	}
+	raw, err := os.ReadFile(os.Args[1])
+	if err != nil {
+		fail(err)
+	}
+	sum, err := schemahash.Sum(raw)
+	if err != nil {
+		fail(err)
+	}
+	version := strings.TrimSuffix(filepath.Base(os.Args[1]), ".json")
+	source = append(source, fmt.Sprintf(
+		"\n// Schema this file was generated from; the provider compares it with the\n"+
+			"// server's GET /api/schema at configure time (see schema_check).\n"+
+			"const (\n\tgeneratedSchemaVersion = %q\n\tgeneratedSchemaSHA256  = %q\n)\n",
+		version, sum)...)
 	if err := os.WriteFile(os.Args[2], source, 0o644); err != nil {
 		fail(err)
 	}
