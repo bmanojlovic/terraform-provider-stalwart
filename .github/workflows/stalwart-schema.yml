@@ -1,0 +1,162 @@
+name: stalwart-schema
+
+# Follows Stalwart releases: for a new version it starts the official image
+# from Docker Hub, extracts its management schema (GET /api/schema),
+# regenerates the provider and docs, runs unit and acceptance tests against
+# that same server and opens a pull request "Stalwart vX.Y.Z" with a schema
+# diff. Merging it and tagging vX.Y.Z releases a provider bound to that
+# Stalwart version (release.yml); fixes on the same schema are vX.Y.Z-rN.
+
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Stalwart version (vX.Y.Z); empty = latest release"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: stalwart-schema
+  cancel-in-progress: false
+
+jobs:
+  schema:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Resolve version
+        id: v
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          version="${INPUT_VERSION:-}"
+          if [ -z "$version" ]; then
+            version=$(gh api repos/stalwartlabs/stalwart/releases/latest --jq .tag_name)
+          fi
+          if ! [[ "$version" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "unexpected version '$version'" >&2; exit 1
+          fi
+          current=$(sed -n 's/^[[:space:]]*generatedSchemaVersion = "\(.*\)"/\1/p' internal/provider/generated.go)
+          branch="stalwart-$version"
+          skip=false
+          if [ "$version" = "$current" ]; then
+            echo "provider already generated for $version"; skip=true
+          elif git ls-remote --exit-code --heads origin "$branch" >/dev/null; then
+            echo "branch $branch already exists"; skip=true
+          fi
+          {
+            echo "version=$version"
+            echo "current=$current"
+            echo "branch=$branch"
+            echo "skip=$skip"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Pin the image digest
+        if: steps.v.outputs.skip == 'false'
+        id: img
+        run: |
+          set -euo pipefail
+          digest=$(docker buildx imagetools inspect "stalwartlabs/stalwart:${{ steps.v.outputs.version }}" --format '{{json .Manifest.Digest}}' | tr -d '"')
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "no digest for the image" >&2; exit 1; }
+          echo "image=stalwartlabs/stalwart:${{ steps.v.outputs.version }}@$digest" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        if: steps.v.outputs.skip == 'false'
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        if: steps.v.outputs.skip == 'false'
+        with:
+          # Released before the HashiCorp CI compromise of 2026-12-05.
+          terraform_version: 1.13.1
+          terraform_wrapper: false
+
+      - name: Start Stalwart and extract the schema
+        if: steps.v.outputs.skip == 'false'
+        env:
+          STALWART_IMAGE: ${{ steps.img.outputs.image }}
+        run: |
+          set -euo pipefail
+          ./scripts/acceptance-server.sh
+          curl -sSfL --compressed --max-time 60 -u admin:acctest123 \
+            http://127.0.0.1:18080/api/schema -o "schema/${{ steps.v.outputs.version }}.json"
+          python3 -c 'import json,sys; json.load(open(sys.argv[1]))' "schema/${{ steps.v.outputs.version }}.json"
+
+      - name: Regenerate provider and docs
+        if: steps.v.outputs.skip == 'false'
+        run: |
+          set -euo pipefail
+          sed -i "s/^STALWART_VERSION ?= .*/STALWART_VERSION ?= ${{ steps.v.outputs.version }}/" Makefile
+          make generate STALWART_VERSION=${{ steps.v.outputs.version }}
+          make docs
+
+      - name: Unit tests
+        if: steps.v.outputs.skip == 'false'
+        id: unit
+        continue-on-error: true
+        run: go test ./...
+
+      - name: Acceptance tests against the extracted server
+        if: steps.v.outputs.skip == 'false'
+        id: acc
+        continue-on-error: true
+        timeout-minutes: 20
+        env:
+          TF_ACC: "1"
+          STALWART_URL: http://127.0.0.1:18080
+          STALWART_USER: admin
+          STALWART_PASSWORD: acctest123
+        run: go test -cover ./internal/provider -timeout 15m
+
+      - name: Open the pull request
+        if: steps.v.outputs.skip == 'false'
+        env:
+          VERSION: ${{ steps.v.outputs.version }}
+          CURRENT: ${{ steps.v.outputs.current }}
+          BRANCH: ${{ steps.v.outputs.branch }}
+          IMAGE: ${{ steps.img.outputs.image }}
+          UNIT: ${{ steps.unit.outcome }}
+          ACC: ${{ steps.acc.outcome }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$BRANCH"
+          git add -A schema internal docs Makefile
+          git commit -m "feat: regenerate provider for Stalwart $VERSION"
+          git push origin "$BRANCH"
+          {
+            echo "Regenerated from the management schema of \`$IMAGE\`."
+            echo
+            echo "- unit tests: **$UNIT**"
+            echo "- acceptance tests against that server: **$ACC**"
+            echo
+            echo "After merging, tag \`$VERSION\` to release a provider bound to Stalwart $VERSION."
+            echo
+            echo "## Schema changes since $CURRENT"
+            echo
+            python3 scripts/schema_diff.py "schema/$CURRENT.json" "schema/$VERSION.json"
+          } > /tmp/pr-body.md
+          draft=()
+          if [ "$UNIT" != "success" ] || [ "$ACC" != "success" ]; then draft=(--draft); fi
+          gh pr create "${draft[@]}" --base main --head "$BRANCH" \
+            --title "Stalwart $VERSION" --body-file /tmp/pr-body.md
+
+      - name: Stop Stalwart
+        if: always()
+        run: docker rm -f stalwart-acc >/dev/null 2>&1 || true
