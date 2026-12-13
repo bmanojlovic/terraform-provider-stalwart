@@ -29,8 +29,11 @@ fmt:
 generate:
 	go run ./tools/generator schema/$(STALWART_VERSION).json internal/provider/generated.go internal/provider/generated_datasources.go
 
+# The schema is exported by scripts/provider-schema.sh (Terraform or OpenTofu,
+# TF=tofu) so that tfplugindocs never downloads a Terraform CLI itself.
 docs:
-	go run github.com/hashicorp/terraform-plugin-docs/cmd/tfplugindocs generate --provider-name stalwart
+	./scripts/provider-schema.sh dist/providers-schema.json
+	go run github.com/hashicorp/terraform-plugin-docs/cmd/tfplugindocs generate --provider-name stalwart --providers-schema dist/providers-schema.json
 
 schema:
 	@test -n "$(STALWART_URL)" || (echo "STALWART_URL is required"; exit 1)

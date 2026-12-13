@@ -79,12 +79,22 @@ jobs:
           go-version-file: go.mod
           cache: true
 
-      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+      - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
         if: steps.v.outputs.skip == 'false'
         with:
-          # Released before the HashiCorp CI compromise of 2026-12-05.
-          terraform_version: 1.13.1
-          terraform_wrapper: false
+          tofu_version: 1.13.11
+          tofu_wrapper: false
+      # tfplugindocs and terraform-plugin-testing look for a `terraform`
+      # binary; without one they download the latest Terraform themselves.
+      - name: Use OpenTofu as terraform
+        if: steps.v.outputs.skip == 'false'
+        run: |
+          sudo ln -sf "$(command -v tofu)" /usr/local/bin/terraform
+          echo "TF_ACC_TERRAFORM_PATH=$(command -v tofu)" >> "$GITHUB_ENV"
+          # terraform-plugin-testing addresses the provider as <host>/-/stalwart;
+          # OpenTofu accepts the "-" namespace only on its own registry host.
+          echo "TF_ACC_PROVIDER_HOST=registry.opentofu.org" >> "$GITHUB_ENV"
+          terraform version | head -1 | grep -qx 'OpenTofu v1.13.11'
 
       - name: Start Stalwart and extract the schema
         if: steps.v.outputs.skip == 'false'
