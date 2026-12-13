@@ -91,6 +91,9 @@ jobs:
         run: |
           sudo ln -sf "$(command -v tofu)" /usr/local/bin/terraform
           echo "TF_ACC_TERRAFORM_PATH=$(command -v tofu)" >> "$GITHUB_ENV"
+          # terraform-plugin-testing addresses the provider as <host>/-/stalwart;
+          # OpenTofu accepts the "-" namespace only on its own registry host.
+          echo "TF_ACC_PROVIDER_HOST=registry.opentofu.org" >> "$GITHUB_ENV"
           terraform version | head -1 | grep -qx 'OpenTofu v1.13.11'
 
       - name: Start Stalwart and extract the schema

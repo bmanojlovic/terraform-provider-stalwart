@@ -54,6 +54,9 @@ jobs:
         run: |
           sudo ln -sf "$(command -v tofu)" /usr/local/bin/terraform
           echo "TF_ACC_TERRAFORM_PATH=$(command -v tofu)" >> "$GITHUB_ENV"
+          # terraform-plugin-testing addresses the provider as <host>/-/stalwart;
+          # OpenTofu accepts the "-" namespace only on its own registry host.
+          echo "TF_ACC_PROVIDER_HOST=registry.opentofu.org" >> "$GITHUB_ENV"
           terraform version | head -1 | grep -qx "OpenTofu v$WANT"
       - run: make generate
       - name: Fail when generated code is out of date
@@ -92,6 +95,9 @@ jobs:
         run: |
           sudo ln -sf "$(command -v tofu)" /usr/local/bin/terraform
           echo "TF_ACC_TERRAFORM_PATH=$(command -v tofu)" >> "$GITHUB_ENV"
+          # terraform-plugin-testing addresses the provider as <host>/-/stalwart;
+          # OpenTofu accepts the "-" namespace only on its own registry host.
+          echo "TF_ACC_PROVIDER_HOST=registry.opentofu.org" >> "$GITHUB_ENV"
           terraform version | head -1 | grep -qx "OpenTofu v$WANT"
       - run: ./scripts/acceptance-server.sh
       - run: go test -v -cover ./internal/provider -timeout 15m
