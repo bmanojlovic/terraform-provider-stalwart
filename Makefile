@@ -1,5 +1,5 @@
 OWNER ?=
-STALWART_VERSION ?= v1.2.4
+STALWART_VERSION ?= v1.3.0
 BINARY := terraform-provider-stalwart
 
 default: build
