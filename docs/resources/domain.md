@@ -49,6 +49,7 @@ resource "stalwart_domain" "example" {
 - `dns_management` (Attributes) Whether DNS records for this domain are managed manually or automatically by a DNS provider (see [below for nested schema](#nestedatt--dns_management))
 - `enable` (Boolean) Whether this domain is enabled
 - `member_tenant_id` (String) Identifier for the tenant this domain belongs to Requires an Enterprise license.
+- `public_hostname` (String) Host name that serves this domain's public pages, such as booking and poll pages, for example pages.example.com. Links on it omit the domain.
 - `report_address_uri` (String) Email address to receive DMARC, TLS-RPT and CAA reports for this domain, or null to not receive reports
 - `sub_addressing` (Attributes) Whether sub-addressing (plus addressing) is enabled for the domain (see [below for nested schema](#nestedatt--sub_addressing))
 
