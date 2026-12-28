@@ -27,6 +27,7 @@ Configures core server settings including hostname and network services. This si
 - `max_connections` (Number) The default maximum number of concurrent connections per listener, used by listeners that do not set their own limit
 - `provider_info` (Map of String) Information about the provider to advertise in auto configuration services.
 - `proxy_trusted_networks` (Set of String) Enable proxy protocol for connections from these networks
+- `tenant_trusted_destinations` (Set of String) IP addresses, networks (CIDR) and host names that objects owned by a tenant (DNS servers, ACME providers, OpenID Connect directories, video providers and branding images) may connect to even when they are private. An object is trusted when the host it is configured with is an IP address covered by a listed address or network, or exactly a listed host name; subdomains and names that resolve into a listed network do not match. Trusted objects may connect to their configured destination, and every further request they make (redirects, discovered endpoints, host name resolution) must reach a listed destination or a public address. Outside this list, tenant-owned objects can only reach public addresses Requires an Enterprise license.
 
 <a id="nestedatt--mail_exchangers"></a>
 ### Nested Schema for `mail_exchangers`

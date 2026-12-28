@@ -24,6 +24,7 @@ Defines a tenant for multi-tenant environments with isolated resources and quota
 
 - `branding` (Attributes) Branding of the tenant's login and public pages and of its emails; empty fields use the server branding (see [below for nested schema](#nestedatt--branding))
 - `created_at` (String) Creation date of the tenant
+- `default_video_provider_id` (String) Video provider used when a booking page or poll of the tenant's accounts asks for the default video room and the account sets no usable one. When empty or disabled, the server's default provider is used.
 - `permissions` (Attributes) Permissions assigned to this tenant (see [below for nested schema](#nestedatt--permissions))
 - `quotas` (Map of Number) Quotas for different object types within this tenant
 - `roles` (Attributes) Roles assigned to this tenant (see [below for nested schema](#nestedatt--roles))
